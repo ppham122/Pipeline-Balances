@@ -4,17 +4,24 @@
 main,nav{width:min(1230px,94%);margin:auto}header{background:#102f41;color:white}nav,.row,.tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{height:57px;font-weight:600}nav span{color:#a2c6d1;font-size:12px}nav b{font-size:16px}nav b:before{content:'≋';color:#5bdebe;font-size:25px;vertical-align:middle;margin-right:10px}
 h1,h2,p{margin:0}h1{font-size:32px;letter-spacing:-1px}h2{font-size:18px;letter-spacing:-.4px}p,small,label,th{color:#587083;font-size:13px}small{font-size:12px}.title{margin:23px 0 18px}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #cbd7df;padding:7px 11px;border-radius:7px}button,select,summary{cursor:pointer}button:hover,button.active{background:#163d52;color:white}button:disabled{opacity:.35;cursor:default}a{color:#126390}section,.stats{background:white;border-radius:13px;border:1px solid #dbe3e9;margin-bottom:15px;padding:20px 23px}.stats{display:grid;grid-template-columns:repeat(4,1fr);padding:18px 0}.stats div{padding:0 23px;border-left:1px solid #dee7ed}.stats div:first-child{border:0}.stats b{display:block;font-size:clamp(20px,2.4vw,31px);letter-spacing:-.8px}.in{color:#007965}.out{color:#2a63bf}.gold{color:#ac5a03}.flag{color:#b33c1a;font-weight:bold}svg{display:block;width:100%;font:14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;fill:#183549}svg g[role]{cursor:pointer}g[role]:hover text{font-weight:bold}.scroll{overflow:auto}#map svg{min-width:790px}#trend svg{min-width:820px}.hint{background:#eff6f8;padding:12px 15px;border-radius:8px;font-size:13px}.math{display:grid;grid-template-columns:repeat(3,1fr);margin:15px 0;gap:12px}.math div{background:#f4f7fa;border-radius:8px;padding:12px}.math b{display:block;font-size:20px}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;margin-top:12px}td,th{padding:9px 12px;border-bottom:1px solid #e6edf1}th{background:#f4f7fa;font-weight:500}td:first-child,th:first-child{text-align:left}tr:hover td,tr.chosen td{background:#e9f5f4}summary{font-size:16px;font-weight:600}details p,section>p{margin-top:9px}input{width:130px}footer{margin:22px 0 40px}#lesson{margin:12px 0}.tools{justify-content:flex-start;gap:6px}.tools button{font-size:13px}#quote{font-size:18px;font-weight:bold}#focus{margin:8px 0}.tip{font-size:12px;color:#557181}#pricebox{margin-top:20px;padding-top:16px;border-top:1px solid #ddd}
 @media(max-width:760px){.stats{grid-template-columns:1fr 1fr;gap:14px 0}.stats div,section{padding:12px}.math{grid-template-columns:1fr}nav span{font-size:10px}.title{margin:12px 0}h1{font-size:27px}.tools{gap:4px}button,select{padding:6px 8px}}
+#cashinfo{margin:-3px 0 15px;background:#fffaf1;border:1px solid #efdbba;border-radius:10px;padding:14px 20px}
+#cashinfo p{margin:4px 0;color:#475d70}#quotes input{width:150px}#quotes{margin-top:12px}#quotes label{display:grid;gap:3px}#quotes .tools{align-items:end;margin-top:10px}#quotes summary{font-size:14px}
 </style>
 <header><nav><b>Pipe Balances</b><span>SABINE PIPE LINE &nbsp; / &nbsp; LOUISIANA</span></nav></header>
 <main>
 <div class="row title"><div><h1>Henry Hub</h1><p id="asof"></p></div><div class="tools"><label for="day">Gas day</label><button id="prev" aria-label="Previous day">‹</button><select id="day"></select><button id="next" aria-label="Next day">›</button><button id="latest">Latest</button></div></div>
 <div id="stats" class="stats"></div>
+<div id="cashinfo"><div class="row"><b id="coverage"></b><div class="tools"><label for="mode">Price view</label><select id="mode"><option value="mixed">Delivery + labeled proxies</option><option value="strict">Delivery quotes only</option><option value="history">EIA observation date</option></select><button id="quoted">Latest published delivery</button></div></div>
+<p id="provenance"></p><p id="recent"></p>
+<details id="quotes"><summary>Apply a Henry Hub cash package locally</summary>
+<p>Enter one physical index price and its inclusive delivery dates from your cash report. This changes only this open tab. It replaces the displayed price on matching days in the two delivery views.</p>
+<form class="tools" id="package"><label>First gas day<input required type="date" id="from"></label><label>Last gas day<input required type="date" id="to"></label><label>HH $/MMBtu<input required type="number" step="0.0001" id="amount"></label><label>Index or source<input required maxlength="45" id="provider" placeholder="e.g. Gas Daily"></label><button>Apply</button><button type="button" id="clear">Clear entries</button></form><p id="receipt" role="status"></p></details></div>
 <section><div class="row"><div><h2>Interconnect flows</h2><p>Scheduled Dth for the gas day · Sabine perspective · Select a connection to inspect it</p></div><div class="tools"><button id="gross">Gross schedules</button><button id="net">Net by connection</button></div></div>
 <div class="scroll" id="map"></div><div id="focus" class="hint"></div><p>Line width shows volume. Both directions can be scheduled at once. Trunkline low-pressure meters are paired in net view. Zero schedules remain in the meter table.</p></section>
 <section><h2>Where does the difference go?</h2><div class="math" id="bridge"></div><p id="explain"></p></section>
-<section><div class="row"><div><h2>Flows and Henry Hub spot</h2><p>Choose a day on the chart to update the whole dashboard.</p></div><div class="tools"><select id="metric" aria-label="Chart series"><option value="net">Net receipts</option><option value="R">Receipts</option><option value="D">Deliveries</option></select><label><input style="width:auto" id="overlay" type="checkbox" checked> <b class="gold">EIA spot · $/MMBtu</b></label></div></div>
-<div class="scroll" id="trend"></div><div id="lesson" class="hint"></div><p>Prices use the EIA observation date. Gaps stay blank. A quote may cover different delivery dates or multiple gas days. The overlay compares daily observations and cannot establish what caused a price move.</p>
-<div id="pricebox"><div class="row"><div><h2>Try a location basis</h2><p>Other location minus Henry Hub, in $/MMBtu. Use the same delivery period.</p></div><div class="tools"><label for="local">Hypothetical local price</label><input type="number" id="local" step=".01" placeholder="Enter $"><span id="quote"></span></div></div><p id="basis"></p></div></section>
+<section><div class="row"><div><h2>Flows and Henry Hub cash</h2><p>Choose a day on the chart to update the whole dashboard.</p></div><div class="tools"><select id="metric" aria-label="Chart series"><option value="net">Net receipts</option><option value="R">Receipts</option><option value="D">Deliveries</option></select><label><input style="width:auto" id="overlay" type="checkbox" checked> <b class="gold">Price · $/MMBtu</b></label></div></div>
+<div class="scroll" id="trend"></div><div id="lesson" class="hint"></div><p>Solid dots show published quotes or local entries. Hollow dots show calendar proxies. Moving between sources can affect price comparisons. Price and flow changes alone do not establish causation. <a href="https://www.eia.gov/todayinenergy/prices.php">EIA delivery table ↗</a> · <a href="https://www.spglobal.com/energy/en/pricing-benchmarks/assessments/natural-gas/henry-hub-natural-gas-price-explained">Platts Henry Hub methodology ↗</a></p>
+<div id="pricebox"><div class="row"><div><h2>Try a location basis</h2><p>Other location minus Henry Hub, in $/MMBtu. Use the same delivery period.</p></div><div class="tools"><label for="local">Hypothetical local price</label><input type="number" id="local" step=".0001" placeholder="Enter $"><span id="quote"></span></div></div><p id="basis"></p></div></section>
 <section><div class="row"><h2>Meter detail</h2><div class="tools"><select id="scope" aria-label="Meter scope"><option>Henry Hub</option><option>Other Sabine</option><option>All Sabine</option></select><input id="search" placeholder="Name or ID" aria-label="Search meters"><button id="save">Export CSV ↓</button></div></div><p>Daily Dth · Change compares the prior available gas day. Utilization divides scheduled quantity by operating capacity. Orange marks zero available capacity or utilization of at least 95%.</p><div class="scroll" id="table"></div>
 <p>OAC is Sabine’s posted operationally available capacity. It can differ from operating capacity less schedules. A blank IT flag means no flag was posted. Y indicates some interruptible service.</p></section>
 <section><details open><summary>NGPL cross-check · meter 3592</summary><p>Compare NGPL deliveries from your archive with Sabine receipts less deliveries at 44949. Only matching cycles enter the difference. NGPL quantities are never added to the balance.</p><div id="check" class="scroll"></div></details></section>
@@ -23,11 +30,47 @@ h1,h2,p{margin:0}h1{font-size:32px;letter-spacing:-1px}h2{font-size:18px;letter-
 </main>
 <script>
 const data=DATA_HERE
-const $=id=>document.getElementById(id),days=Object.keys(data),fmt=n=>n==null?'—':n.toLocaleString('en-US'),sg=n=>n==null?'—':(n>0?'+':'')+fmt(n),money=p=>p==null?'—':'$'+p.toFixed(2),short=d=>d.slice(5).replace('-','/'),date=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),sum=ms=>ms.reduce((a,m)=>a+m.q,0),part=(ms,s,h=true)=>ms.filter(m=>m.hh===h&&m.s===s),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const $=id=>document.getElementById(id),days=Object.keys(data),fmt=n=>n==null?'—':n.toLocaleString('en-US'),sg=n=>n==null?'—':(n>0?'+':'')+fmt(n),money=p=>p==null?'—':'$'+p.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4}),short=d=>d.slice(5).replace('-','/'),date=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),sum=ms=>ms.reduce((a,m)=>a+m.q,0),part=(ms,s,h=true)=>ms.filter(m=>m.hh===h&&m.s===s),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const label=m=>m.name.startsWith('Trunkline')&&m.hh?'Trunkline '+(m.name.includes('Low')?'LP':'HP'):m.name.replace(' - HH','')
 for(const v of Object.values(data)){v.R=sum(part(v.meters,'R'));v.D=sum(part(v.meters,'D'));v.net=v.R-v.D}
-const priced=days.filter(d=>data[d].price!=null),last=days.at(-1),lastPrice=priced.at(-1)
-let day=lastPrice,net=false,focus='NGPL',csv=[]
+const last=days.at(-1),direct=days.filter(d=>data[d].kind==='delivery'),published=direct.at(-1),histDays=days.filter(d=>data[d].history!=null)
+const original=structuredClone(data)
+let custom={},priced=[],lastPrice,day=published||last,net=false,focus='NGPL',csv=[]
+const badge={delivery:'EIA / SNL · delivery',proxy:'Calendar proxy',missing:'No quote',history:'EIA · observation',manual:'Local entry'}
+function cashView(){
+ const mode=$('mode').value
+ for(const d of days){
+  let v=data[d],o=original[d]
+  Object.assign(v,{price:o.price,kind:o.kind,obs:o.obs,start:o.start,end:o.end})
+  if(mode==='history')Object.assign(v,{price:o.history,kind:o.history==null?'missing':'history'})
+  else if(custom[d])Object.assign(v,custom[d])
+  else if(mode==='strict'&&v.kind==='proxy')Object.assign(v,{price:null,kind:'missing'})
+ }
+ priced=days.filter(d=>data[d].price!=null);lastPrice=priced.at(-1)
+ let v=data[day],prose={
+ delivery:'EIA Today in Energy lists Louisiana gas for delivery on this date. Its regional key identifies Henry Hub. SNL Energy supplies the quote.',
+ history:'This is the original EIA observation on this date. Delivery may fall on another gas day.',
+ missing:mode==='history'?'No EIA observation on this date.':'No delivery quote in the archive for this gas day. No prior price or futures settlement was substituted.',
+ manual:'Local entry from '+v.vendor+' for '+v.start+' through '+v.end+'.'
+ }
+ if(v.kind==='proxy')prose.proxy='Estimated delivery match using the '+date(v.obs)+' EIA observation for '+short(v.start)+'–'+short(v.end)+'. The price was published, but its delivery window is inferred.'
+ $('coverage').textContent=badge[v.kind]+' · '+date(day)+'  /  '+priced.length+' of '+days.length+' days shown'
+ $('provenance').textContent=prose[v.kind]
+ $('recent').textContent=(published?'Latest published delivery in file '+short(published)+' · '+money(original[published].price)+' / MMBtu. ':'')+direct.length+' delivery quotes · '+days.filter(d=>original[d].kind==='proxy').length+' proxies · '+days.filter(d=>original[d].kind==='missing').length+' unmatched in base data.'
+ $('quoted').disabled=!published
+}
+$('mode').onchange=render
+$('quoted').onclick=()=>{$('mode').value='strict';go(published)}
+$('from').value=days.find(d=>d>published)||last;$('to').value=last
+$('package').onsubmit=e=>{
+ e.preventDefault()
+ let start=$('from').value,end=$('to').value,vendor=$('provider').value.trim(),price=Number($('amount').value),matched=days.filter(d=>d>=start&&d<=end)
+ if(!matched.length||!vendor||!Number.isFinite(price)){$('receipt').textContent='Check the index name and choose dates that overlap the flow history.';return}
+ for(let d of matched)custom[d]={start,end,vendor,price,kind:'manual'}
+ $('receipt').textContent='Local price applied to '+matched.length+' gas days. Reloading clears local entries.'
+ $('mode').value='mixed';go(matched[0])
+}
+$('clear').onclick=()=>{custom={};$('receipt').textContent='Local entries cleared.';render()}
 $('day').innerHTML=days.map(d=>`<option value="${d}">${date(d)}</option>`).join('')
 function go(d){if(!data[d])return;day=d;render()}
 $('day').onchange=e=>go(e.target.value)
@@ -68,22 +111,28 @@ function chart(){
  svg+=`<rect x="${a-w*.33}" y="${Math.min(y(0),y(vals[i]))}" width="${w*.66}" height="${Math.abs(y(0)-y(vals[i]))}" rx="2" fill="${d===day?'#13394d':key==='D'?'#94b8ed':'#91d1c6'}"/>`
  if(i%Math.ceil(days.length/15)===0||d===day)svg+=txt(a,d===day?239:218,short(d),'font-size="12" text-anchor="middle"')
  if(show&&p!=null){
- if(prev!=null&&Date.parse(d)-Date.parse(days[i-1])===86400000)svg+=`<path d="M${x(i-1)} ${py(prev)}L${a} ${py(p)}" stroke="#ce710f" stroke-width="2.5"/>`
- svg+=`<circle cx="${a}" cy="${py(p)}" r="${d===day?6:4}" fill="#ce710f" stroke="white"/>`
+ if(prev!=null&&data[d].kind===data[days[i-1]].kind&&Date.parse(d)-Date.parse(days[i-1])===86400000)svg+=`<path d="M${x(i-1)} ${py(prev)}L${a} ${py(p)}" stroke="#ce710f" stroke-width="2.5"/>`
+ svg+=`<circle cx="${a}" cy="${py(p)}" r="${d===day?6:4}" fill="${data[d].kind==='proxy'?'white':'#ce710f'}" stroke="#ce710f" stroke-width="2"/>`
  }
  prev=p
  })
  days.forEach((d,i)=>svg+=`<g role="button" tabindex="0" data-day="${d}"><title>${date(d)} · ${fmt(vals[i])} Dth · ${money(data[d].price)}</title><rect x="${x(i)-w/2}" width="${w}" height="237" fill="transparent"/></g>`)
  $('trend').innerHTML='<svg viewBox="0 0 1120 245">'+svg+'</svg>'
  $('trend').querySelectorAll('g').forEach(g=>{g.onclick=()=>go(g.dataset.day);g.onkeydown=e=>{if(e.key==='Enter')g.onclick()}})
- let v=data[day],pd=priced.filter(d=>d<day).at(-1),delta=pd&&v.price!=null?v.price-data[pd].price:null
- $('lesson').innerHTML='<b>'+date(day)+'</b> · '+fmt(v[key])+' Dth '+$('metric').selectedOptions[0].text.toLowerCase()+(!show?'':v.price==null?' · No same-date spot observation. Latest in file is '+money(data[lastPrice].price)+' on '+short(lastPrice)+'.':' · Spot '+money(v.price)+(delta==null?'':`. Since ${short(pd)}, spot ${Math.abs(delta)<.0001?'was flat':(delta>0?'rose ':'fell ')+money(Math.abs(delta))} and the selected volume changed by ${sg(v[key]-data[pd][key])} Dth.`))
+ let v=data[day],pd=priced.filter(d=>d<day).at(-1)
+ let line=date(day)+' · '+fmt(v[key])+' Dth '+$('metric').selectedOptions[0].text.toLowerCase()
+ if(show)line+=' · '+badge[v.kind]+' '+money(v.price)
+ if(show&&pd&&v.price!=null&&v.kind===data[pd].kind&&v.kind!=='manual'){
+  let delta=v.price-data[pd].price
+  line+=' · Since '+short(pd)+', price '+(Math.abs(delta)<.00001?'was flat':(delta>0?'rose ':'fell ')+money(Math.abs(delta)))+' and volume changed by '+sg(v[key]-data[pd][key])+' Dth.'
+ }
+ $('lesson').textContent=line
 }
 function basis(){
- let p=data[day].price,l=$('local'),b=Math.round((+l.value-p)*100)/100
+ let p=data[day].price,l=$('local'),b=Math.round((+l.value-p)*10000)/10000
  l.disabled=p==null
- $('quote').textContent=p==null||!l.value?'':(b>0?'+':'')+b.toFixed(2)
- $('basis').textContent=p==null?'Select a priced day to calculate basis.':!l.value?'A local price $0.15 above Henry Hub gives a positive $0.15 basis.':money(+l.value)+' − '+money(p)+' = '+b.toFixed(2)+' $/MMBtu. '+(b===0?'At parity.':b>0?'The local market trades at a premium in this example.':'The local market trades at a discount in this example.')
+ $('quote').textContent=p==null||!l.value?'':(b>0?'+':'')+b.toFixed(Math.abs(b*100-Math.round(b*100))<1e-7?2:4)
+ $('basis').textContent=p==null?'Select a priced day to calculate basis.':!l.value?'A local price $0.15 above Henry Hub gives a positive $0.15 basis.':money(+l.value)+' − '+money(p)+' = '+b.toFixed(Math.abs(b*100-Math.round(b*100))<1e-7?2:4)+' $/MMBtu. '+(b===0?'At parity.':b>0?'The local market trades at a premium in this example.':'The local market trades at a discount in this example.')
 }
 const table=(head,body)=>'<table><thead><tr>'+head.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table>'
 function ledger(){
@@ -101,15 +150,16 @@ $('save').onclick=()=>{
 }
 $('local').oninput=basis;$('metric').onchange=$('overlay').onchange=chart;$('search').oninput=$('scope').onchange=ledger
 function render(){
+ cashView()
  let v=data[day],i=days.indexOf(day),o=sum(part(v.meters,'R',false)),t=sum(part(v.meters,'D',false)),res=v.net+o-t
  $('asof').textContent=v.cycle+' · Posted '+v.posted+' · One cycle per day'
  $('day').value=day;$('prev').disabled=i===0;$('next').disabled=day===last
  $('gross').classList.toggle('active',!net);$('net').classList.toggle('active',net)
- $('stats').innerHTML=[['Receipts',fmt(v.R),'Into Sabine · Dth','in'],['Deliveries',fmt(v.D),'Out of Sabine · Dth','out'],['Net receipts',sg(v.net),'Receipts less deliveries · Dth',''],['Henry Hub spot',money(v.price),v.price==null?'No quote for this date':'EIA · $/MMBtu','gold']].map(([l,n,s,c])=>`<div><p>${l}</p><b class="${c}">${n}</b><small>${s}</small></div>`).join('')
+ $('stats').innerHTML=[['Receipts',fmt(v.R),'Into Sabine · Dth','in'],['Deliveries',fmt(v.D),'Out of Sabine · Dth','out'],['Net receipts',sg(v.net),'Receipts less deliveries · Dth',''],[v.kind==='proxy'?'HH proxy · $/MMBtu':v.kind==='history'?'HH observation · $/MMBtu':'HH cash · $/MMBtu',money(v.price),badge[v.kind],'gold']].map(([l,n,s,c])=>`<div><p>${l}</p><b class="${c}">${n}</b><small>${s}</small></div>`).join('')
  $('bridge').innerHTML=`<div>Henry Hub net<b>${sg(v.net)}</b>${fmt(v.R)} in − ${fmt(v.D)} out</div><div>Other Sabine net<b>${sg(o-t)}</b>${fmt(o)} in − ${fmt(t)} out</div><div>System residual<b>${sg(res)}</b>Sum of both nets · Dth</div>`
  $('explain').textContent='Across the other Sabine points, '+(t>o?'deliveries exceed receipts':'receipts meet or exceed deliveries')+' by '+fmt(Math.abs(o-t))+' Dth. The remaining system difference is unexplained by these schedules. It cannot be assigned to fuel, linepack or losses from this posting alone.'
  $('ebb').href=v.source
- $('sources').textContent='Sabine operationally available capacity · '+date(days[0])+' through '+date(last)+' · '+days.length+' snapshots. EIA daily Henry Hub spot through '+date(lastPrice)+'. NGPL from the supplied handoff. Links below open the selected posting and price history.'
+ $('sources').textContent='Sabine operationally available capacity · '+date(days[0])+' through '+date(last)+' · '+days.length+' snapshots. EIA observations through '+(histDays.length?date(histDays.at(-1)):'unknown')+'. NGPL from the supplied handoff. Links below open the selected posting and price history.'
  const cycles=['Timely','Evening','ID1','ID2','ID3']
  $('check').innerHTML=table(['Gas day',...cycles,'Sabine net','Difference'],days.filter(d=>Object.keys(data[d].ng).length).map(d=>{
  let a=data[d],n=a.meters.filter(m=>m.loc==='44949').reduce((s,m)=>s+(m.s==='R'?m.q:-m.q),0),match=a.ng[a.cycle.replace('Intraday ','ID')]

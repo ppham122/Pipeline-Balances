@@ -1,5 +1,6 @@
 import datetime as dt, subprocess, time, sys
 from pathlib import Path
+import cash
 def url(day):
     return 'https://www.gasnom.com/ip/SABINE/oauc.cfm?dt='+day.strftime('%m%%2F%d%%2F%Y')+'&type=1'
 spot='https://www.eia.gov/dnav/ng/hist/rngwhhdD.htm'
@@ -8,6 +9,8 @@ def fetch(link,path,check):
     if not all(x.encode() in data for x in check): raise ValueError('unexpected posting')
     path.write_bytes(data)
 if __name__=='__main__':
+    try: cash.refresh()
+    except Exception as e: print("Daily cash refresh failed, retaining archive",e)
     end=dt.date.fromisoformat(sys.argv[1]) if len(sys.argv)>1 else dt.date.today()
     for i in range(int(sys.argv[2]) if len(sys.argv)>2 else 7):
         day=end-dt.timedelta(days=i)
