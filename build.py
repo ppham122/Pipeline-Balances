@@ -4,6 +4,8 @@ from fetch import url,spot
 def rows(file):
     for row in re.findall(r'<tr\b[^>]*>(.*?)</tr>',file.read_text(encoding='latin1'),re.S|re.I):
         yield [' '.join(html.unescape(re.sub('<[^>]+>','',v)).split()) for v in re.findall(r'<td\b[^>]*>(.*?)</td>',row,re.S|re.I)]
+import cash
+quotes=cash.load()
 prices={}
 for r in rows(Path('raw/spot.html')):
     if len(r)==6 and re.match(r'20\d\d [A-Z]',r[0]):
@@ -17,7 +19,7 @@ data={}
 out=csv.writer(open('meters.csv','w',newline=''))
 out.writerow('gas_day cycle posted_ct scope name loc direction design operating scheduled oac IT source'.split())
 summary=csv.writer(open('balance.csv','w',newline=''))
-summary.writerow('gas_day cycle hh_in hh_out hh_net other_in other_out system_net spot_usd_mmbtu'.split())
+summary.writerow('gas_day cycle hh_in hh_out hh_net other_in other_out system_net spot_usd_mmbtu delivery_cash_usd_mmbtu proxy_usd_mmbtu price_status observation_used package_start package_end'.split())
 for file in sorted(Path('raw').glob('????-??-??.html')):
     d=file.stem
     day=dt.date.fromisoformat(d)
@@ -40,9 +42,13 @@ for file in sorted(Path('raw').glob('????-??-??.html')):
         out.writerow([d,cycle,posted,'HH' if hh else 'Other',name,loc,side,design,cap,q,oac,r[11],url(day)])
     assert len(meters)>=40 and sum(m['hh'] for m in meters)==21,(d,len(meters),sum(m['hh'] for m in meters))
     a,b,c,e=[sum(m['q'] for m in meters if m['hh']==h and m['s']==s) for h in (True,False) for s in 'RD']
-    print(d,cycle,a,b,a-b,c-e,a-b+c-e,prices.get(d))
-    summary.writerow([d,cycle,a,b,a-b,c,e,a-b+c-e,prices.get(d)])
-    data[d]=dict(cycle=cycle,posted=posted,meters=meters,price=prices.get(d),source=url(day),ng=ng.get(d,{}))
+    px=cash.match(day,prices,quotes)
+    print(d,cycle,px['kind'],px['price'])
+    summary.writerow([d,cycle,a,b,a-b,c,e,a-b+c-e,prices.get(d),
+                     px['price'] if px['kind']=='delivery' else None,
+                     px['price'] if px['kind']=='proxy' else None,
+                     px['kind'],px['obs'],px['start'],px['end']])
+    data[d]=dict(cycle=cycle,posted=posted,meters=meters,history=prices.get(d),**px,source=url(day),ng=ng.get(d,{}))
 assert any(v['price'] for v in data.values())
 if Path('template.html').exists():
     Path('Henry Hub.html').write_text(Path('template.html').read_text().replace('DATA_HERE',json.dumps(data).replace('<',r'\u003c')).replace('EIA_URL',spot))

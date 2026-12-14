@@ -1,0 +1,4 @@
+delivery_day,usd_mmbtu,source,record
+2026-12-09,3.09,https://www.eia.gov/todayinenergy/prices.php,Dec 9 indexed EIA daily edition - Louisiana gas
+2026-12-10,2.90,https://www.eia.gov/Todayinenergy/prices.php,Dec 10 indexed EIA daily edition - Louisiana gas
+2026-12-11,2.95,https://www.eia.gov/todayinenergy/prices.php,Dec 11 EIA daily edition - Louisiana gas
