@@ -1,0 +1,861 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+/* VOICE a scheduler's sheet for one pipe, dense and exact
+   PICTURE NGPL's two legs and the A/G link as rows of segment chips, coloured by how full they are
+   LAYOUT title + finding + controls, KPI row, segment strip, zone balance beside cycle chart, constraints, meters, notices, cycles, notes */
+.ng{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.ng h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 6px;letter-spacing:-.01em}
+.ng h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 4px}
+.ng h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:14px 0 6px}
+.ng .lede{font-size:var(--cds-font-size-body);max-width:76ch;margin:0 0 12px}
+.ng .sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0 0 10px}
+.ng .ctl{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:end;margin:8px 0 16px}
+.ng .ctl label{display:grid;gap:4px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.ng .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:var(--cds-gap-md);margin-bottom:var(--cds-gap-lg)}
+.ng .card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg)}
+.ng .k-l{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.ng .k-v{font-family:var(--font-anthropic-serif);font-size:clamp(24px,3vw,32px);line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ng .k-d{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.ng .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26em),1fr));gap:var(--cds-gap-lg);margin-top:var(--cds-gap-lg)}
+.ng .mt{margin-top:var(--cds-gap-lg)}
+.ng .scroll{overflow-x:auto}
+.ng .tall{max-height:520px;overflow:auto}
+.ng table{border-collapse:collapse;width:100%;font-size:13px}
+.ng th,.ng td{padding:5px 6px;border-bottom:1px solid var(--color-border-line);text-align:left;vertical-align:top}
+.ng td.n,.ng th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ng th{color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium);position:sticky;top:0;background:var(--color-panel)}
+.ng tr.cur td{font-weight:var(--cds-font-weight-medium)}
+.ng .neg{color:var(--color-bad)}.ng .pos{color:var(--color-ok)}
+.ng .strip{position:relative;min-height:240px}
+.ng .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5em,1fr));gap:6px}
+.ng .chip{border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:6px 8px;font-size:12px;background:var(--color-bg,transparent);cursor:default}
+.ng .chip.hot{border:2px solid var(--cds-chart-status-critical)}
+.ng .chip b{font-size:13px}
+.ng .chip .loc{color:var(--color-fg-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ng .chip .u{font-variant-numeric:tabular-nums;font-size:15px;font-family:var(--font-anthropic-serif)}
+.ng .chip.hot .u{color:var(--cds-chart-status-critical)}
+.ng .bar{height:6px;border-radius:3px;background:var(--cds-chart-muted);position:relative;margin-top:4px;overflow:hidden}
+.ng .bar i{position:absolute;inset:0 auto 0 0;border-radius:3px}
+.ng .fig{position:relative;min-height:280px}
+.ng .fig svg{display:block;width:100%}
+.ng .fig svg text{font-size:12px;fill:var(--cds-text-secondary)}
+.ng .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:6px 0}
+.ng .sw{display:inline-block;width:18px;height:8px;border-radius:4px;margin-right:6px;vertical-align:middle}
+.ng .sw.hot{background:transparent;border:2px solid var(--cds-chart-status-critical);height:6px;width:14px}
+.ng .tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 8px;font-size:12px;max-width:300px;z-index:3}
+.ng .tip div{white-space:nowrap}
+.ng input.flt{font:inherit;font-size:13px;padding:4px 8px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-bg,transparent);color:var(--color-fg);width:min(100%,16em);margin-bottom:6px}
+.ng details{margin-top:var(--cds-gap-lg)}
+.ng summary{cursor:pointer;font-weight:var(--cds-font-weight-medium)}
+.ng details li{margin:4px 0;font-size:var(--cds-font-size-body)}
+.ng .ovwrap{overflow-x:auto}
+.ng .ovin{position:relative;min-width:900px;max-width:1273px;margin:0 auto}
+.ng .ovin img{display:block;width:100%;height:auto}
+.ng .ovin svg{position:absolute;inset:0;width:100%;height:100%}
+.ng .ovin svg text.ot{font-size:13.5px;font-weight:700;fill:#111}
+.ng .ovin svg text.ol{font-size:12.5px;fill:#222;font-variant-numeric:tabular-nums}
+.ng .ovin svg text.oh{font-size:12px;font-weight:700;fill:#d7263d;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.ng .nmap{position:relative;min-height:460px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);overflow:hidden;background:var(--color-bg,transparent);touch-action:none}
+.ng .nmap svg{display:block;cursor:grab}
+.ng .nmap svg:active{cursor:grabbing}
+.ng .nm-ctl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:4px 0 6px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.ng .nm-ctl label{display:inline-flex;gap:4px;align-items:center;cursor:pointer}
+.ng .nm-ctl input.flt{margin:0}
+.ng .nm-btns{display:inline-flex;gap:4px}
+.ng .nm-btns button{font:inherit;font-size:13px;min-width:30px;padding:3px 8px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-panel);color:var(--color-fg);cursor:pointer}
+.ng .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.ng .nm-st{fill:var(--color-panel);stroke:var(--color-border-line);stroke-width:1.2}
+.ng .nm-cty{fill:none;stroke:var(--color-border-line);stroke-width:.5;opacity:.55}
+.ng .nm-nat{fill:none;stroke:var(--cds-chart-axis);stroke-width:1.4}
+.ng .nm-case{fill:none;stroke:var(--color-panel);stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+.ng .nm-seg{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.ng .nm-stl{fill:var(--color-fg-muted);opacity:.45;text-anchor:middle;letter-spacing:.12em;pointer-events:none}
+.ng .nm-pin{stroke-width:1;opacity:.9}
+.ng .nm-pin.z{stroke-width:1;opacity:.7}
+.ng .nm-pin.on{stroke:var(--color-fg);stroke-width:3}
+.ng .nm-arr{fill:#fff;stroke:#222;stroke-width:1;pointer-events:none}
+.ng .nm-cs{fill:var(--color-panel);stroke:var(--color-fg);stroke-width:1.2}
+.ng .nm-stor{fill:var(--color-fg);stroke:var(--color-panel);stroke-width:1}
+.ng .nm-lab,.ng .nm-csl{font-size:11px;fill:var(--color-fg);paint-order:stroke;stroke:var(--color-panel);stroke-width:3px;pointer-events:none}
+.ng .nm-csl{fill:var(--color-fg-muted);font-size:10px}
+.ng .nm-zone text{font-size:12px;fill:var(--color-fg);paint-order:stroke;stroke:var(--color-panel);stroke-width:4px;pointer-events:none;font-variant-numeric:tabular-nums}
+.ng .nm-zone .zt{font-weight:700}
+.ng .nm-zone .zp{fill:var(--color-ok)}.ng .nm-zone .zn{fill:var(--color-bad)}
+.ng details.card>summary{margin:0}
+</style>
+<div class="ng">
+  <h1 id="title">NGPL pipeline balance</h1>
+  <p class="lede" id="finding" data-draw="finding" data-source="cycle_totals segment_flows">—</p>
+  <p class="sub">Scheduled quantities in Dth/d from the Kinder Morgan EBB for Natural Gas Pipeline Company of America (Operationally Available Capacity by point, segment and storage), every posted cycle from gas day 11/30. Sources shows when each file was last refreshed.</p>
+
+  <div class="ctl">
+    <label for="ng-day">Gas day
+      <select class="dash-select" id="ng-day" data-draw="dayselect" data-source="cycle_totals" aria-label="Gas day"></select>
+    </label>
+    <label for="ng-cyc">Cycle
+      <select class="dash-select" id="ng-cyc" data-draw="cycselect" data-source="cycle_totals" aria-label="Cycle"></select>
+    </label>
+    <span class="sub" data-draw="postnote" data-source="cycles">—</span>
+  </div>
+
+  <div class="kpis" id="kpis">
+    <div class="card"><div class="k-l">Receipts into NGPL (excl. storage)</div><div class="k-v" data-draw="k-rec">—</div><div class="k-d" data-draw="k-rec-d">—</div></div>
+    <div class="card"><div class="k-l">Deliveries off NGPL</div><div class="k-v" data-draw="k-del">—</div><div class="k-d" data-draw="k-del-d">—</div></div>
+    <div class="card"><div class="k-l">Storage withdrawal (system)</div><div class="k-v" data-draw="k-wd">—</div><div class="k-d" data-draw="k-wd-d">—</div></div>
+    <div class="card"><div class="k-l">Permian north through CS 167 (seg 9 Lockridge)</div><div class="k-v" data-draw="k-p9">—</div><div class="k-d" data-draw="k-p9-d">—</div></div>
+    <div class="card"><div class="k-l">REX receipt at Moultrie (44413)</div><div class="k-v" data-draw="k-mou">—</div><div class="k-d" data-draw="k-mou-d">—</div></div>
+    <div class="card"><div class="k-l">Supply minus deliveries</div><div class="k-v" data-draw="k-gap">—</div><div class="k-d">Receipts plus storage withdrawal, less deliveries and injection. A residual: line pack, fuel and anything the EBB doesn't post at points.</div></div>
+  </div>
+
+  <section class="card" id="nmap-card">
+    <h2>NGPL system map</h2>
+    <p class="sub" data-draw="nmap-sub" data-source="cycle_totals">—</p>
+    <div class="nm-ctl" data-draw="nmap-ctl">
+      <span class="nm-btns"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="reset">Reset</button></span>
+      <input class="flt" type="search" placeholder="Find a meter: loc number or name" aria-label="Find a meter on the map">
+      <label><input type="checkbox" data-l="R">Receipts</label><label><input type="checkbox" data-l="D">Deliveries</label><label><input type="checkbox" data-l="Z">Meters with no flow</label><label><input type="checkbox" data-l="zone">Zone balance</label><label><input type="checkbox" data-l="fac">Stations and storage</label><label><input type="checkbox" data-l="cty">County lines</label>
+    </div>
+    <div class="legend"><span><i class="sw" style="background:#2e8b57"></i>Segment under 85% full</span><span><i class="sw" style="background:#f0a500"></i>85 to 95%</span><span><i class="sw" style="background:#d7263d"></i>95% or more</span><span><i class="sw" style="background:#8a8a8a"></i>No flow (dashed)</span><span><i class="dot" data-draw="nm-sw-r"></i>Receipt meter</span><span><i class="dot" data-draw="nm-sw-d"></i>Delivery meter</span><span>▲ Storage field · ■ Compressor station</span></div>
+    <div class="nmap" data-draw="nmap" data-source="segment_flows zone_balance storage point_sched points"></div>
+    <p class="sub">State and county lines: US Census (us-atlas). Segment routes are fitted from NGPL's Segment / LOC Map and the counties of each segment's meters, so they follow the real route closely but are not survey lines. Each meter pin sits on its segment at the point nearest its county; meters with no county on the EBB sit along their segment and are marked approximate. Chicago market segments (30 to 40) are drawn as dashed spokes from Joliet toward their meters' counties.</p>
+  </section>
+
+  <section class="card mt" id="strip-card">
+    <h2>Segments, south to north on each line</h2>
+    <p class="sub">Each chip is one NGPL segment, showing its fullest posted location: scheduled Dth as a share of operating capacity. A red border means 90% or more, or closed. Hover over a chip for every location and direction in it. The order within a line is approximate.</p>
+    <div class="legend"><span><i class="sw" data-i="0"></i>Share of operating capacity</span><span><i class="sw hot"></i>90% or more, or closed</span></div>
+    <div class="strip" data-draw="strip" data-source="segment_flows"></div>
+  </section>
+
+  <details class="card mt" id="ovl-card">
+    <summary>Reference: NGPL's own segment map with this cycle's flows</summary>
+    <p class="sub" data-draw="ovl-sub" data-source="cycle_totals">—</p>
+    <div class="legend"><span><i class="sw" style="background:#2e8b57"></i>Under 85% of capacity</span><span><i class="sw" style="background:#f0a500"></i>85 to 95%</span><span><i class="sw" style="background:#d7263d"></i>95% or more</span><span><i class="sw" style="background:#8a8a8a"></i>No flow (red dashes: closed)</span><span>Line width is scheduled flow; arrows show direction</span></div>
+    <div class="ovwrap"><div class="ovin" data-draw="ovl" data-source="segment_flows zone_balance storage point_sched"></div></div>
+    <p class="sub">Base map: NGPL Segment / LOC Map (Kinder Morgan, 7/15/2026). The lines are traced over the map by hand, so they are close but not survey-exact. Which way TD1 runs on each segment is my reading of the flows, not an EBB field. The Chicago market segments (30 to 40) are too small to draw, so they sit in one box.</p>
+  </details>
+
+  <div class="grid2">
+    <section class="card" id="zones">
+      <h2>Zone balance</h2>
+      <p class="sub">Scheduled receipts and deliveries by NGPL rate zone for the selected cycle, Dth/d. The storage row is system withdrawal (as a receipt) and injection.</p>
+      <div class="scroll">
+        <table data-source="zone_balance" data-row-key="gas_day,cycle,zone">
+          <thead><tr><th data-field="zone">Zone</th><th class="n" data-field="receipts_dth">Receipts</th><th class="n" data-field="deliveries_dth">Deliveries</th><th class="n" data-field="net_dth">Net</th></tr></thead>
+          <tbody data-draw="zonebody"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card" id="cycles-chart">
+      <h2>Every cycle in the window</h2>
+      <p class="sub">Total scheduled receipts, deliveries and storage withdrawal per cycle. Click a point to select that cycle.</p>
+      <div class="legend"><span><i class="sw" data-i="0"></i>Receipts</span><span><i class="sw" data-i="1"></i>Deliveries</span><span><i class="sw" data-i="2"></i>Storage withdrawal</span></div>
+      <div class="fig" data-draw="cycchart" data-source="cycle_totals"></div>
+    </section>
+  </div>
+
+  <section class="card mt" id="constraints">
+    <h2>Constraints this cycle</h2>
+    <p class="sub">Segment locations scheduled at 90% or more of operating capacity, or closed. Point-level restrictions are in the daily Current Pipeline Conditions notice below.</p>
+    <div class="scroll">
+      <table data-source="segment_flows" data-row-key="gas_day,cycle,seg,description,flow_dir">
+        <thead><tr><th data-field="seg">Seg</th><th data-field="line">Line</th><th data-field="description">Location</th><th data-field="flow_dir">Dir</th><th class="n" data-field="op_cap">Op cap</th><th class="n" data-field="sched_dth">Scheduled</th><th class="n" data-field="util_pct">Util %</th></tr></thead>
+        <tbody data-draw="contbody"></tbody>
+      </table>
+    </div>
+    <h3>Points at 90% or more of operating capacity</h3>
+    <div class="scroll">
+      <table data-source="point_sched" data-row-key="gas_day,cycle,point_key">
+        <thead><tr><th data-field="name">Point</th><th data-field="dir">Direction</th><th data-field="zone">Zone</th><th class="n" data-field="sched_dth">Scheduled</th><th class="n" data-field="util_pct">Util %</th></tr></thead>
+        <tbody data-draw="ptcapbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="grid2">
+    <section class="card" id="types">
+      <h2>By point type</h2>
+      <p class="sub">Scheduled Dth/d for the selected cycle, grouped by the EBB's location type. Citygate (CDP) points are where NGPL hands gas to the Chicago-area and Midwest utilities.</p>
+      <div class="scroll">
+        <table data-source="type_balance" data-row-key="gas_day,cycle,point_type">
+          <thead><tr><th data-field="point_type">Type</th><th class="n" data-field="receipts_dth">Receipts</th><th class="n" data-field="deliveries_dth">Deliveries</th><th class="n" data-field="net_dth">Net</th></tr></thead>
+          <tbody data-draw="typebody"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card" id="movers">
+      <h2>Biggest changes from the cycle before</h2>
+      <p class="sub">The ten points whose scheduled quantity moved most against the previous cycle (for Timely, the previous gas day's last cycle).</p>
+      <div class="scroll">
+        <table data-source="point_sched" data-row-key="gas_day,cycle,point_key">
+          <thead><tr><th data-field="name">Point</th><th data-field="dir">Direction</th><th data-field="zone">Zone</th><th class="n" data-field="sched_dth">Dth</th><th class="n" data-field="chg_dth">Change</th></tr></thead>
+          <tbody data-draw="movbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="card mt" id="parties">
+    <h2>Interconnects, LNG and storage by operator</h2>
+    <p class="sub">Scheduled Dth/d for the selected cycle at points where NGPL meets another pipeline, an LNG terminal or a third-party storage field, summed by the operator on the other side.</p>
+    <input class="flt" type="search" id="ng-pf" placeholder="Filter by operator" aria-label="Filter operators">
+    <div class="tall">
+      <table data-source="party_balance" data-row-key="gas_day,cycle,counterparty,point_type">
+        <thead><tr><th data-field="counterparty">Operator</th><th data-field="point_type">Type</th><th class="n" data-field="points">Points</th><th class="n" data-field="receipts_dth">Into NGPL</th><th class="n" data-field="deliveries_dth">Out of NGPL</th><th class="n" data-field="net_dth">Net</th></tr></thead>
+        <tbody data-draw="partybody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="grid2">
+    <section class="card" id="receipts">
+      <h2>Receipt points</h2>
+      <p class="sub">Scheduled Dth/d for the selected cycle, largest first. Change is against the cycle before.</p>
+      <input class="flt" type="search" id="ng-rf" placeholder="Filter by name, loc, zone, type or operator" aria-label="Filter receipt points">
+      <div class="tall">
+        <table data-source="point_sched" data-row-key="gas_day,cycle,point_key">
+          <thead><tr><th data-field="loc">Loc</th><th data-field="name">Point</th><th>Type and operator</th><th data-field="zone">Zone</th><th class="n" data-field="seg">Seg</th><th class="n" data-field="sched_dth">Dth</th><th class="n" data-field="chg_dth">Change</th><th class="n" data-field="util_pct">Util %</th></tr></thead>
+          <tbody data-draw="recbody"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card" id="deliveries">
+      <h2>Delivery points</h2>
+      <p class="sub">Scheduled Dth/d for the selected cycle, largest first. Change is against the cycle before.</p>
+      <input class="flt" type="search" id="ng-df" placeholder="Filter by name, loc, zone, type or operator" aria-label="Filter delivery points">
+      <div class="tall">
+        <table data-source="point_sched" data-row-key="gas_day,cycle,point_key">
+          <thead><tr><th data-field="loc">Loc</th><th data-field="name">Point</th><th>Type and operator</th><th data-field="zone">Zone</th><th class="n" data-field="seg">Seg</th><th class="n" data-field="sched_dth">Dth</th><th class="n" data-field="chg_dth">Change</th><th class="n" data-field="util_pct">Util %</th></tr></thead>
+          <tbody data-draw="delbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="card mt" id="notices">
+    <h2>Critical notices</h2>
+    <p class="sub">Newest first. The impact column is my summary of the notice text.</p>
+    <div class="scroll">
+      <table data-source="notices" data-row-key="notice_id">
+        <thead><tr><th data-field="notice_id">Notice</th><th data-field="posted">Posted</th><th data-field="subject">Subject</th><th data-field="impact">Impact</th></tr></thead>
+        <tbody data-draw="notbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card mt" id="timeline">
+    <h2>Nomination cycles (Central time)</h2>
+    <div class="scroll">
+      <table data-source="cycles" data-row-key="cycle">
+        <thead><tr><th data-field="cycle">Cycle</th><th data-field="nom_deadline_cct">Nominations due</th><th data-field="confirm_cct">Confirmations</th><th data-field="flow_start_cct">Flow starts</th><th data-field="bump_rights">Bumping</th><th data-field="ngpl_posted_gasday_12_06_cct">NGPL posted (gas day 12/6)</th></tr></thead>
+        <tbody data-draw="cycbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details id="method">
+    <summary>How this is built and what is a guess</summary>
+    <ul>
+      <li>Every number comes from the Kinder Morgan EBB pages for NGPL (code NGPL): Operationally Available Capacity by point (receipts and deliveries), by segment, and by storage, pulled as the EBB's own Excel export for every cycle, through a browser on Jodie's Mac.</li>
+      <li>Zones are NGPL's own rate zones from the EBB's Loc Zn column. Totals leave out points with zero scheduled.</li>
+      <li>Supply (receipts plus storage withdrawal) doesn't match deliveries. Across this window the residual runs from about 608,000 below to 158,000 above, usually around 190,000 below. Fuel would push it the other way, so it is mostly line pack and quantities the EBB doesn't post at points. Treat it as a residual, not a measured flow.</li>
+      <li>Point type, operator, county and state come from the EBB's Location Data Download (676 active locations). Point operating capacity was the same in every cycle pulled, so point utilization uses that one capacity. Points scheduled at zero still appear when they dropped from the cycle before.</li>
+      <li>Every point schedule was pulled twice, on 12/6 at about 5:10 PM and 7:10 PM CT, and the two pulls matched exactly for all 34 cycles they share.</li>
+      <li>Storage is the single system-wide storage location the EBB posts (47422), which nets NGPL's Texas, Oklahoma and Midwest fields together.</li>
+      <li>The order of segments along each line is my reading of the segment names and NGPL's map, not an official sequence. Segment lines (Amarillo, A/G, Gulf Coast, Louisiana, Market) are my grouping.</li>
+      <li>The data is a fixed snapshot: it changes only when the files are pulled again. Cycles not yet posted when it was pulled are missing.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+const CYC = ['Timely', 'Evening', 'ID1', 'ID2', 'ID3'];
+const fmt0 = d3.format(',');
+const enc = (s) => String(s).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
+window.NG = {
+  day: null, cyc: null,
+  fmt: (v) => (v == null || isNaN(v) ? '—' : fmt0(Math.round(v))),
+  sgn: (v) => (v > 0 ? '+' : v < 0 ? '-' : '') + fmt0(Math.abs(Math.round(v))),
+  pts() {
+    const d = dash.data('points'); if (d.status !== 'ok') return {};
+    if (NG._pd !== d.data) { NG._pd = d.data; NG._pm = Object.fromEntries(d.data.map((r) => [r.point_key, r])); }
+    return NG._pm;
+  },
+  status(...ids) { for (const i of ids) { const s = dash.data(i).status; if (s !== 'ok') return s; } return 'ok'; },
+  sel() {
+    const t = dash.data('cycle_totals');
+    const rows = t.status === 'ok' && Array.isArray(t.data) ? t.data : [];
+    if (!rows.length) return null;
+    const days = [...new Set(rows.map((r) => r.gas_day))];
+    let day = NG.day;
+    if (!days.includes(day)) {
+      const withIntraday = days.filter((d) => rows.some((r) => r.gas_day === d && CYC.indexOf(r.cycle) >= 2));
+      day = withIntraday.length ? withIntraday[withIntraday.length - 1] : days[days.length - 1];
+    }
+    const cycs = rows.filter((r) => r.gas_day === day).map((r) => r.cycle);
+    const cyc = cycs.includes(NG.cyc) ? NG.cyc : cycs[cycs.length - 1];
+    const idx = rows.findIndex((r) => r.gas_day === day && r.cycle === cyc);
+    return { day, cyc, days, cycs, rows, idx, row: rows[idx], prev: rows[idx - 1] || null };
+  },
+  where: (o) => Object.entries(o).map(([k, v]) => k + '=' + enc(v)).join('&'),
+  mark(src, field, where, text, cls) {
+    const e = document.createElement('span');
+    e.dataset.source = src; e.dataset.field = field;
+    if (where) e.dataset.where = NG.where(where);
+    e.textContent = text; if (cls) e.className = cls;
+    return e;
+  },
+  dayLabel: (d) => d3.utcFormat('%a %-m/%-d')(new Date(d + 'T00:00:00Z')),
+  names: ['finding', 'dayselect', 'cycselect', 'postnote', 'k-rec', 'k-rec-d', 'k-del', 'k-del-d', 'k-wd', 'k-wd-d', 'k-p9', 'k-p9-d', 'k-mou', 'k-mou-d', 'k-gap', 'nmap-sub', 'nmap', 'nmap-ctl', 'nm-sw-r', 'nm-sw-d', 'strip', 'ovl-sub', 'ovl', 'zonebody', 'cycchart', 'contbody', 'ptcapbody', 'typebody', 'movbody', 'partybody', 'recbody', 'delbody', 'notbody', 'cycbody'],
+  redraw() { NG.names.forEach((n) => dash.draw(n)); },
+  tight: (r) => +r.op_cap <= 1 || +r.util_pct >= 90,
+  segRows(s) {
+    const d = dash.data('segment_flows');
+    return d.status === 'ok' ? d.data.filter((r) => r.gas_day === s.day && r.cycle === s.cyc) : [];
+  },
+  ptRows(s, day, cyc) {
+    const d = dash.data('point_sched');
+    return d.status === 'ok' ? d.data.filter((r) => r.gas_day === (day || s.day) && r.cycle === (cyc || s.cyc)) : [];
+  },
+  empty(el, st, cols) {
+    const msg = st === 'error' ? 'This data failed to load.' : '';
+    if (cols) {
+      if (!msg) { el.replaceChildren(); return; }
+      const tr = document.createElement('tr'); const td = document.createElement('td');
+      td.colSpan = cols; td.textContent = msg; tr.append(td); el.replaceChildren(tr);
+    } else el.textContent = msg || '—';
+  }
+};
+
+dash.calc('cycle_totals', {
+  title: 'Totals by gas day and cycle',
+  description: 'Sums scheduled receipts and deliveries over every zone (storage left out), adds system storage, counts segment locations at 90%+ of operating capacity or closed, and the change from the cycle before.',
+  inputs: ['zone_balance', 'storage', 'segment_flows'],
+  fn: (zone_balance, storage, segment_flows) => {
+    const order = ['Timely', 'Evening', 'ID1', 'ID2', 'ID3'];
+    const m = new Map();
+    for (const r of zone_balance) {
+      if (r.zone === 'Storage (system)') continue;
+      const k = r.gas_day + '|' + r.cycle;
+      const o = m.get(k) || { gas_day: r.gas_day, cycle: r.cycle, receipts_dth: 0, deliveries_dth: 0, storage_wd_dth: 0, storage_inj_dth: 0, tight_locations: 0 };
+      o.receipts_dth += +r.receipts_dth; o.deliveries_dth += +r.deliveries_dth; m.set(k, o);
+    }
+    for (const s of storage) {
+      const o = m.get(s.gas_day + '|' + s.cycle);
+      if (o) { o.storage_wd_dth = +s.withdrawal_dth; o.storage_inj_dth = +s.injection_dth; }
+    }
+    for (const s of segment_flows) {
+      const o = m.get(s.gas_day + '|' + s.cycle);
+      if (o && (+s.op_cap <= 1 || +s.util_pct >= 90)) o.tight_locations++;
+    }
+    const rows = [...m.values()].sort((a, b) => (a.gas_day < b.gas_day ? -1 : a.gas_day > b.gas_day ? 1 : order.indexOf(a.cycle) - order.indexOf(b.cycle)));
+    rows.forEach((o, i) => {
+      const p = rows[i - 1];
+      o.unaccounted_dth = o.receipts_dth + o.storage_wd_dth - o.deliveries_dth - o.storage_inj_dth;
+      o.receipts_chg = p ? o.receipts_dth - p.receipts_dth : null;
+      o.deliveries_chg = p ? o.deliveries_dth - p.deliveries_dth : null;
+      o.storage_wd_chg = p ? o.storage_wd_dth - p.storage_wd_dth : null;
+    });
+    return rows;
+  }
+});
+
+document.querySelectorAll('.ng .sw[data-i]').forEach((e) => { e.style.background = dash.colors[+e.dataset.i]; });
+for (const [id, name] of [['ng-rf', 'recbody'], ['ng-df', 'delbody'], ['ng-pf', 'partybody']]) {
+  document.querySelectorAll('#' + id).forEach((inp) => inp.addEventListener('input', () => dash.draw(name)));
+}
+</script>
+
+<script>
+dash.draw('dayselect', (sel) => {
+  const s = NG.sel();
+  if (!s) { sel.replaceChildren(); return; }
+  sel.replaceChildren(...s.days.slice().reverse().map((d) => new Option(NG.dayLabel(d), d)));
+  sel.value = s.day;
+  sel.onchange = () => { NG.day = sel.value; NG.redraw(); };
+});
+dash.draw('cycselect', (sel) => {
+  const s = NG.sel();
+  if (!s) { sel.replaceChildren(); return; }
+  sel.replaceChildren(...s.cycs.map((c) => new Option(c, c)));
+  sel.value = s.cyc;
+  sel.onchange = () => { NG.day = s.day; NG.cyc = sel.value; NG.redraw(); };
+});
+dash.draw('postnote', (el) => {
+  const s = NG.sel(); const c = dash.data('cycles');
+  if (!s || c.status !== 'ok') { el.textContent = '—'; return; }
+  const w = { cycle: s.cyc };
+  el.replaceChildren(s.cyc + ' cycle: nominations due ', NG.mark('cycles', 'nom_deadline_cct', w, (c.data.find((r) => r.cycle === s.cyc) || {}).nom_deadline_cct || '—'), ', flow starts ', NG.mark('cycles', 'flow_start_cct', w, (c.data.find((r) => r.cycle === s.cyc) || {}).flow_start_cct || '—'), ' (Central).');
+});
+
+dash.draw('finding', (el) => {
+  const s = NG.sel(); const st = NG.status('cycle_totals', 'segment_flows');
+  if (!s || st !== 'ok') { NG.empty(el, st); return; }
+  const w = { gas_day: s.day, cycle: s.cyc }; const r = s.row;
+  const segs = NG.segRows(s);
+  const open = segs.filter((x) => +x.op_cap > 1).sort((a, b) => +b.util_pct - +a.util_pct);
+  const closed = segs.filter((x) => +x.op_cap <= 1);
+  const parts = ['On gas day ' + NG.dayLabel(s.day) + ' (' + s.cyc + '), NGPL had ', NG.mark('cycle_totals', 'receipts_dth', w, NG.fmt(r.receipts_dth)), ' Dth/d of scheduled receipts against ', NG.mark('cycle_totals', 'deliveries_dth', w, NG.fmt(r.deliveries_dth)), ' of deliveries, with ', NG.mark('cycle_totals', 'storage_wd_dth', w, NG.fmt(r.storage_wd_dth)), ' drawn from storage. ', NG.mark('cycle_totals', 'tight_locations', w, String(r.tight_locations)), ' segment locations are at 90% or more of operating capacity or closed'];
+  if (open.length) {
+    const t = open[0];
+    parts.push('; the fullest is seg ' + t.seg + ' (' + t.description + ') at ', NG.mark('segment_flows', 'util_pct', { gas_day: s.day, cycle: s.cyc, seg: t.seg, description: t.description, flow_dir: t.flow_dir }, (+t.util_pct).toFixed(1)), '%');
+  }
+  parts.push('.');
+  if (closed.length) parts.push(' Closed: ' + closed.map((x) => 'seg ' + x.seg + ' ' + x.description).join(', ') + '.');
+  el.replaceChildren(...parts);
+});
+
+function kpi(name, fn) { dash.draw(name, (el) => { const s = NG.sel(); if (!s) { el.textContent = '—'; return; } fn(el, s, { gas_day: s.day, cycle: s.cyc }); }); }
+function chg(el, s, w, field) {
+  const v = s.row[field];
+  if (v == null) { el.textContent = 'First cycle in the file'; return; }
+  el.replaceChildren(NG.mark('cycle_totals', field, w, NG.sgn(v)), ' vs ' + s.prev.cycle + ' ' + NG.dayLabel(s.prev.gas_day));
+}
+kpi('k-rec', (el, s, w) => el.replaceChildren(NG.mark('cycle_totals', 'receipts_dth', w, NG.fmt(s.row.receipts_dth))));
+kpi('k-rec-d', (el, s, w) => chg(el, s, w, 'receipts_chg'));
+kpi('k-del', (el, s, w) => el.replaceChildren(NG.mark('cycle_totals', 'deliveries_dth', w, NG.fmt(s.row.deliveries_dth))));
+kpi('k-del-d', (el, s, w) => chg(el, s, w, 'deliveries_chg'));
+kpi('k-wd', (el, s, w) => {
+  const d = dash.data('storage'); const r = d.status === 'ok' && d.data.find((x) => x.gas_day === s.day && x.cycle === s.cyc);
+  el.replaceChildren(r ? NG.mark('storage', 'withdrawal_dth', w, NG.fmt(+r.withdrawal_dth)) : '—');
+});
+kpi('k-wd-d', (el, s, w) => {
+  const d = dash.data('storage'); const r = d.status === 'ok' && d.data.find((x) => x.gas_day === s.day && x.cycle === s.cyc);
+  if (!r) { el.textContent = '—'; return; }
+  el.replaceChildren('of ', NG.mark('storage', 'wd_cap', w, NG.fmt(+r.wd_cap)), ' withdrawal capacity; injection ', NG.mark('storage', 'injection_dth', w, NG.fmt(+r.injection_dth)));
+});
+const P9 = (s) => NG.segRows(s).find((x) => x.seg === '9' && x.flow_dir === 'TD1');
+kpi('k-p9', (el, s) => {
+  const r = P9(s);
+  el.replaceChildren(r ? NG.mark('segment_flows', 'sched_dth', { gas_day: s.day, cycle: s.cyc, seg: '9', flow_dir: 'TD1' }, NG.fmt(+r.sched_dth)) : '—');
+});
+kpi('k-p9-d', (el, s) => {
+  const r = P9(s); if (!r) { el.textContent = '—'; return; }
+  const w = { gas_day: s.day, cycle: s.cyc, seg: '9', flow_dir: 'TD1' };
+  el.replaceChildren(NG.mark('segment_flows', 'util_pct', w, (+r.util_pct).toFixed(1), +r.util_pct >= 90 ? 'neg' : ''), '% of ', NG.mark('segment_flows', 'op_cap', w, NG.fmt(+r.op_cap)), ' operating capacity northbound');
+});
+kpi('k-mou', (el, s) => {
+  if (dash.data('point_sched').status !== 'ok') { el.textContent = '—'; return; }
+  const r = NG.ptRows(s).find((x) => x.point_key === '44413-R');
+  el.replaceChildren(r ? NG.mark('point_sched', 'sched_dth', { gas_day: s.day, cycle: s.cyc, point_key: '44413-R' }, NG.fmt(+r.sched_dth)) : '0');
+});
+kpi('k-gap', (el, s, w) => el.replaceChildren(NG.mark('cycle_totals', 'unaccounted_dth', w, NG.sgn(s.row.unaccounted_dth))));
+kpi('k-mou-d', (el) => {
+  const d = dash.data('points'); const r = d.status === 'ok' && d.data.find((x) => x.point_key === '44413-R');
+  el.replaceChildren(r ? 'of ' : '', r ? NG.mark('points', 'op_cap_latest', { point_key: '44413-R' }, NG.fmt(+r.op_cap_latest)) : '—', r ? ' operating capacity, seg 28 (Gulf Coast line, Illinois)' : '');
+});
+</script>
+
+<script>
+const LINES = [
+  ['Amarillo', 'Amarillo line: Permian and Midcontinent north through Kansas, Nebraska and Iowa to Chicago', ['7', '9', '8', '6', '5', '3', '4', '10', '11', '12', '13', '14']],
+  ['A/G Line', 'Amarillo–Gulf Coast line across Oklahoma to north Texas', null],
+  ['Gulf Coast', 'Gulf Coast line: South Texas north through TexOk, Arkansas and Missouri to Illinois', null],
+  ['LA Line', 'Louisiana line (Cameron Parish)', null],
+  ['Market', 'Chicago market area', null]
+];
+dash.draw('strip', (el) => {
+  const s = NG.sel(); const st = NG.status('segment_flows', 'cycle_totals');
+  if (!s || st !== 'ok') { NG.empty(el, st); return; }
+  const rows = NG.segRows(s);
+  const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true;
+  const out = [];
+  for (const [line, label, fixed] of LINES) {
+    const lr = rows.filter((r) => r.line === line);
+    if (!lr.length) continue;
+    const segs = [...new Set(lr.map((r) => r.seg))];
+    const ordered = fixed ? fixed.filter((x) => segs.includes(x)).concat(segs.filter((x) => !fixed.includes(x))) : segs.sort((a, b) => a - b);
+    const h = document.createElement('h3'); h.textContent = label; out.push(h);
+    const box = document.createElement('div'); box.className = 'chips'; out.push(box);
+    for (const sg of ordered) {
+      const sr = lr.filter((r) => r.seg === sg);
+      const closed = sr.find((r) => +r.op_cap <= 1);
+      const b = closed || sr.slice().sort((x, y) => +y.util_pct - +x.util_pct)[0];
+      const u = +b.util_pct;
+      const chip = document.createElement('div'); chip.className = 'chip' + (closed || u >= 90 ? ' hot' : '');
+      const t1 = document.createElement('div'); const bb = document.createElement('b'); bb.textContent = 'Seg ' + sg; t1.append(bb, ' ' + (b.flow_dir === 'TD1' ? '▲ fwd' : '▼ rev'));
+      const t2 = document.createElement('div'); t2.className = 'loc'; t2.textContent = b.description;
+      const t3 = document.createElement('div'); t3.className = 'u';
+      const w = { gas_day: s.day, cycle: s.cyc, seg: sg, description: b.description, flow_dir: b.flow_dir };
+      if (closed) t3.append('Closed (op cap ', NG.mark('segment_flows', 'op_cap', w, NG.fmt(+b.op_cap)), ')');
+      else t3.append(NG.mark('segment_flows', 'util_pct', w, u.toFixed(1)), '%');
+      const bar = document.createElement('div'); bar.className = 'bar'; const fill = document.createElement('i');
+      fill.style.width = Math.min(100, closed ? 100 : u) + '%';
+      fill.style.background = closed || u >= 90 ? 'var(--cds-chart-status-critical)' : dash.colors[0];
+      bar.append(fill);
+      chip.append(t1, t2, t3, bar);
+      chip.addEventListener('pointerenter', () => {
+        const lines = sr.map((r) => { const d = document.createElement('div'); d.textContent = r.description + ' ' + r.flow_dir + ': ' + NG.fmt(+r.sched_dth) + ' / ' + NG.fmt(+r.op_cap) + ' (' + (+r.util_pct).toFixed(1) + '%)'; return d; });
+        const hd = document.createElement('div'); const hb = document.createElement('b'); hb.textContent = 'Seg ' + sg + ', ' + line; hd.append(hb);
+        tip.replaceChildren(hd, ...lines); tip.hidden = false;
+        const er = el.getBoundingClientRect(); const cr = chip.getBoundingClientRect();
+        const left = Math.max(0, Math.min(cr.left - er.left, el.clientWidth - tip.offsetWidth));
+        tip.style.left = left + 'px'; tip.style.top = (cr.bottom - er.top + 4) + 'px';
+      });
+      chip.addEventListener('pointerleave', () => { tip.hidden = true; });
+      box.append(chip);
+    }
+  }
+  el.replaceChildren(...out, tip);
+});
+
+function key(...a) { return a.map((x) => encodeURIComponent(x)).join(','); }
+function td(text, cls) { const e = document.createElement('td'); e.textContent = text; if (cls) e.className = cls; return e; }
+
+dash.draw('zonebody', (tb) => {
+  const s = NG.sel(); const d = dash.data('zone_balance');
+  if (!s || d.status !== 'ok') { NG.empty(tb, d.status, 4); return; }
+  tb.replaceChildren(...d.data.filter((r) => r.gas_day === s.day && r.cycle === s.cyc).sort((a, b) => +a.zone_order - +b.zone_order).map((r) => {
+    const tr = document.createElement('tr'); tr.dataset.key = key(r.gas_day, r.cycle, r.zone);
+    tr.append(td(r.zone), td(NG.fmt(+r.receipts_dth), 'n'), td(NG.fmt(+r.deliveries_dth), 'n'), td(NG.fmt(+r.net_dth), 'n'));
+    return tr;
+  }));
+});
+
+dash.draw('cycchart', (el) => {
+  const s = NG.sel(); const st = dash.data('cycle_totals').status;
+  if (!s) { NG.empty(el, st); return; }
+  const rows = s.rows; const W = Math.max(280, el.clientWidth); const H = 280;
+  const series = [['receipts_dth', 'Receipts'], ['deliveries_dth', 'Deliveries'], ['storage_wd_dth', 'Storage withdrawal']];
+  const ymax = d3.max(rows, (r) => Math.max(r.receipts_dth, r.deliveries_dth, r.storage_wd_dth));
+  const y = d3.scaleLinear().domain([0, ymax * 1.05]).nice().range([H - 26, 10]);
+  const fmtY = d3.format('.2~s');
+  const ml = 8 + d3.max(y.ticks(5), (t) => fmtY(t).length) * 7;
+  const x = d3.scalePoint().domain(rows.map((_, i) => i)).range([ml, W - 10]);
+  const svg = d3.create('svg').attr('viewBox', [0, 0, W, H]).attr('height', H).attr('role', 'img').attr('aria-label', 'Scheduled receipts, deliveries and storage withdrawal for each cycle in the window');
+  svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', ml).attr('x2', W - 10).attr('y1', y).attr('y2', y).style('stroke', 'var(--cds-chart-grid)');
+  svg.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', ml - 6).attr('y', y).attr('dy', '0.32em').attr('text-anchor', 'end').text(fmtY);
+  const firsts = rows.map((r, i) => [r, i]).filter(([r, i]) => i === 0 || rows[i - 1].gas_day !== r.gas_day);
+  const step = Math.ceil(firsts.length / Math.max(1, Math.floor((W - ml) / 46)));
+  svg.append('g').selectAll('text').data(firsts.filter((_, k) => k % step === 0)).join('text').attr('x', ([, i]) => x(i)).attr('y', H - 8).attr('text-anchor', 'middle').text(([r]) => d3.utcFormat('%-m/%-d')(new Date(r.gas_day + 'T00:00:00Z')));
+  svg.append('line').attr('x1', x(s.idx)).attr('x2', x(s.idx)).attr('y1', 10).attr('y2', H - 26).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '3 3');
+  series.forEach(([f], k) => {
+    svg.append('path').datum(rows).attr('fill', 'none').attr('d', d3.line().x((_, i) => x(i)).y((r) => y(r[f]))).style('stroke', dash.colors[k]).style('stroke-width', 2);
+    svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (_, i) => x(i)).attr('cy', (r) => y(r[f])).attr('r', (_, i) => (i === s.idx ? 4.5 : 2.5)).style('fill', dash.colors[k]);
+  });
+  const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true;
+  const hit = svg.append('rect').attr('x', ml).attr('y', 0).attr('width', W - 10 - ml).attr('height', H).attr('fill', 'transparent').style('cursor', 'pointer');
+  const nearest = (ev) => { const [mx] = d3.pointer(ev, svg.node()); let bi = 0, bd = 1e9; rows.forEach((_, i) => { const dd = Math.abs(x(i) - mx); if (dd < bd) { bd = dd; bi = i; } }); return bi; };
+  hit.on('pointermove', (ev) => {
+    const i = nearest(ev); const r = rows[i];
+    const hd = document.createElement('div'); const b = document.createElement('b'); b.textContent = NG.dayLabel(r.gas_day) + ', ' + r.cycle; hd.append(b);
+    tip.replaceChildren(hd, ...series.map(([f, n]) => { const d = document.createElement('div'); d.textContent = n + ': ' + NG.fmt(r[f]); return d; }));
+    tip.hidden = false;
+    const px = x(i) * el.clientWidth / W;
+    tip.style.left = Math.max(0, Math.min(px + 10, el.clientWidth - tip.offsetWidth)) + 'px'; tip.style.top = '8px';
+  }).on('pointerleave', () => { tip.hidden = true; }).on('click', (ev) => { const r = rows[nearest(ev)]; NG.day = r.gas_day; NG.cyc = r.cycle; NG.redraw(); });
+  el.replaceChildren(svg.node(), tip);
+});
+
+dash.draw('contbody', (tb) => {
+  const s = NG.sel(); const st = dash.data('segment_flows').status;
+  if (!s || st !== 'ok') { NG.empty(tb, st, 7); return; }
+  const rows = NG.segRows(s).filter(NG.tight).sort((a, b) => (+a.op_cap <= 1 ? -1 : +b.op_cap <= 1 ? 1 : +b.util_pct - +a.util_pct));
+  if (!rows.length) { const tr = document.createElement('tr'); const c = td('No segment location at 90% or more this cycle.'); c.colSpan = 7; tr.append(c); tb.replaceChildren(tr); return; }
+  tb.replaceChildren(...rows.map((r) => {
+    const tr = document.createElement('tr'); tr.dataset.key = key(r.gas_day, r.cycle, r.seg, r.description, r.flow_dir);
+    tr.append(td(r.seg), td(r.line), td(r.description), td(r.flow_dir), td(NG.fmt(+r.op_cap), 'n'), td(NG.fmt(+r.sched_dth), 'n'), td((+r.util_pct).toFixed(1), 'n neg'));
+    return tr;
+  }));
+});
+
+function meters(name, dir, inputId) {
+  dash.draw(name, (tb) => {
+    const s = NG.sel(); const st = dash.data('point_sched').status;
+    if (!s || st !== 'ok') { NG.empty(tb, st, 8); return; }
+    let q = ''; document.querySelectorAll('#' + inputId).forEach((i) => { q = i.value.trim().toLowerCase(); });
+    const P = NG.pts();
+    const info = (r) => { const p = P[r.point_key] || {}; return (p.type_label || '') + (p.counterparty ? ' · ' + p.counterparty : ''); };
+    const rows = NG.ptRows(s).filter((r) => r.dir === dir && (!q || (r.name + ' ' + r.loc + ' ' + r.zone + ' ' + info(r)).toLowerCase().includes(q))).sort((a, b) => +b.sched_dth - +a.sched_dth);
+    tb.replaceChildren(...rows.map((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = key(r.gas_day, r.cycle, r.point_key);
+      const c = r.chg_dth === '' || r.chg_dth == null ? null : +r.chg_dth;
+      const u = r.util_pct === '' || r.util_pct == null ? null : +r.util_pct;
+      tr.append(td(r.loc), td(r.name), td(info(r)), td(r.zone), td(r.seg, 'n'), td(NG.fmt(+r.sched_dth), 'n'), td(c == null ? '' : c === 0 ? '0' : NG.sgn(c), 'n' + (c < 0 ? ' neg' : '')), td(u == null ? '' : u.toFixed(1), 'n' + (u >= 90 ? ' neg' : '')));
+      return tr;
+    }));
+  });
+}
+meters('recbody', 'Receipt', 'ng-rf');
+meters('delbody', 'Delivery', 'ng-df');
+function msgRow(tb, text, cols) { const tr = document.createElement('tr'); const c = td(text); c.colSpan = cols; tr.append(c); tb.replaceChildren(tr); }
+
+dash.draw('ptcapbody', (tb) => {
+  const s = NG.sel(); const st = dash.data('point_sched').status;
+  if (!s || st !== 'ok') { NG.empty(tb, st, 5); return; }
+  const rows = NG.ptRows(s).filter((r) => r.util_pct !== '' && r.util_pct != null && +r.util_pct >= 90).sort((a, b) => +b.util_pct - +a.util_pct);
+  if (!rows.length) { msgRow(tb, 'No point is scheduled at 90% or more of its operating capacity this cycle.', 5); return; }
+  tb.replaceChildren(...rows.map((r) => {
+    const tr = document.createElement('tr'); tr.dataset.key = key(r.gas_day, r.cycle, r.point_key);
+    tr.append(td(r.name), td(r.dir), td(r.zone), td(NG.fmt(+r.sched_dth), 'n'), td((+r.util_pct).toFixed(1), 'n neg'));
+    return tr;
+  }));
+});
+
+dash.draw('typebody', (tb) => {
+  const s = NG.sel(); const d = dash.data('type_balance');
+  if (!s || d.status !== 'ok') { NG.empty(tb, d.status, 4); return; }
+  tb.replaceChildren(...d.data.filter((r) => r.gas_day === s.day && r.cycle === s.cyc).sort((a, b) => (+b.receipts_dth + +b.deliveries_dth) - (+a.receipts_dth + +a.deliveries_dth)).map((r) => {
+    const tr = document.createElement('tr'); tr.dataset.key = key(r.gas_day, r.cycle, r.point_type);
+    tr.append(td(r.point_type), td(NG.fmt(+r.receipts_dth), 'n'), td(NG.fmt(+r.deliveries_dth), 'n'), td(NG.fmt(+r.net_dth), 'n'));
+    return tr;
+  }));
+});
+
+dash.draw('movbody', (tb) => {
+  const s = NG.sel(); const st = dash.data('point_sched').status;
+  if (!s || st !== 'ok') { NG.empty(tb, st, 5); return; }
+  const rows = NG.ptRows(s).filter((r) => r.chg_dth !== '' && r.chg_dth != null && +r.chg_dth !== 0).sort((a, b) => Math.abs(+b.chg_dth) - Math.abs(+a.chg_dth)).slice(0, 10);
+  if (!rows.length) { msgRow(tb, s.prev ? 'No point changed from the cycle before.' : 'This is the first cycle in the file.', 5); return; }
+  tb.replaceChildren(...rows.map((r) => {
+    const tr = document.createElement('tr'); tr.dataset.key = key(r.gas_day, r.cycle, r.point_key);
+    tr.append(td(r.name), td(r.dir), td(r.zone), td(NG.fmt(+r.sched_dth), 'n'), td(NG.sgn(+r.chg_dth), 'n' + (+r.chg_dth < 0 ? ' neg' : '')));
+    return tr;
+  }));
+});
+
+dash.draw('partybody', (tb) => {
+  const s = NG.sel(); const d = dash.data('party_balance');
+  if (!s || d.status !== 'ok') { NG.empty(tb, d.status, 6); return; }
+  let q = ''; document.querySelectorAll('#ng-pf').forEach((i) => { q = i.value.trim().toLowerCase(); });
+  const rows = d.data.filter((r) => r.gas_day === s.day && r.cycle === s.cyc && (!q || r.counterparty.toLowerCase().includes(q))).sort((a, b) => (+b.receipts_dth + +b.deliveries_dth) - (+a.receipts_dth + +a.deliveries_dth));
+  tb.replaceChildren(...rows.map((r) => {
+    const tr = document.createElement('tr'); tr.dataset.key = key(r.gas_day, r.cycle, r.counterparty, r.point_type);
+    tr.append(td(r.counterparty), td(r.point_type), td(r.points, 'n'), td(NG.fmt(+r.receipts_dth), 'n'), td(NG.fmt(+r.deliveries_dth), 'n'), td(NG.fmt(+r.net_dth), 'n'));
+    return tr;
+  }));
+});
+
+dash.draw('notbody', (tb) => {
+  const d = dash.data('notices');
+  if (d.status !== 'ok') { NG.empty(tb, d.status, 4); return; }
+  tb.replaceChildren(...d.data.slice().sort((a, b) => +b.notice_id - +a.notice_id).map((r) => {
+    const tr = document.createElement('tr'); tr.dataset.key = key(r.notice_id);
+    tr.append(td(r.notice_id), td(r.posted), td(r.subject), td(r.impact || ''));
+    return tr;
+  }));
+});
+
+dash.draw('cycbody', (tb) => {
+  const d = dash.data('cycles'); const s = NG.sel();
+  if (d.status !== 'ok') { NG.empty(tb, d.status, 6); return; }
+  tb.replaceChildren(...d.data.map((r) => {
+    const tr = document.createElement('tr'); tr.dataset.key = key(r.cycle);
+    if (s && r.cycle === s.cyc) tr.className = 'cur';
+    tr.append(td(r.cycle), td(r.nom_deadline_cct), td(r.confirm_cct), td(r.flow_start_cct), td(r.bump_rights), td(r.ngpl_posted_gasday_12_06_cct));
+    return tr;
+  }));
+});
+// Overlay on NGPL's own segment map: geometry in the map image's pixel space, traced by hand, each line drawn in its TD1 direction (my reading)
+const OVL_IMG = '/_blob/120930ead44f9c726fb331a1479836dc';
+const OVL_VB = [0, 285, 1273, 1619];
+const OVL_SEG = {"9":[232,1365,220,1310,212,1260,204,1207],"7":[140,1200,204,1207],"8":[204,1207,230,1135,258,1110,290,1065,315,1017,330,1007],"6":[447,1037,425,1022,390,1011,370,1014,330,1007],"5":[500,1052,480,1045,447,1037],"3":[500,1052,492,1020,480,985],"4":[480,985,477,960,467,936,450,891,435,858],"10":[330,1007,337,985,410,884,435,858],"11":[435,858,447,840,495,788,507,770,524,754,559,715,570,697,584,681,614,642],"12":[614,642,620,630,644,609,662,595,684,581],"13":[684,581,730,570,772,566,830,556,870,551],"14":[870,551,937,544,962,542,1030,536,1050,530],"29":[962,542,990,512,1025,472],"2":[500,1052,510,1056,557,1082,569,1100],"15":[569,1100,597,1137,640,1165,681,1175],"16":[680,1090,681,1175],"17":[681,1175,716,1194,762,1207],"27":[762,1207,890,1050,950,930,965,895,1000,858,1020,836],"28":[1020,836,1027,765,1050,720,1052,664,1055,582,1057,527],"26":[706,1433,731,1385,740,1352,750,1282,753,1259,762,1207],"25":[706,1433,720,1440,753,1445,795,1466],"22":[552,1614,566,1595,605,1550,654,1495,706,1433],"20":[525,1657,532,1642,552,1614],"21":[495,1600,527,1606,552,1614],"18":[472,1661,485,1660,525,1657],"23":[795,1466,828,1452,862,1447],"24":[862,1447,879,1446,905,1450]};
+const OVL_STOR = [['Sayre', 447, 1037], ['North Lansing', 739, 1245], ['Keota', 870, 551], ['Columbus Junction', 899, 554], ['Herscher', 1074, 565], ['Loudon', 1044, 718], ['Cooks Mills', 1066, 678]];
+const OVL_ZONE = [
+  { name: 'Permian', zones: ['Permian'], at: [95, 845], to: [204, 1207] },
+  { name: 'Midcontinent', zones: ['Midcontinent'], at: [140, 640], to: [380, 940] },
+  { name: 'Amarillo mainline', zones: ['Amarillo Mainline'], at: [250, 440], to: [560, 715] },
+  { name: 'Iowa-Illinois', zones: ['Iowa-Illinois'], at: [760, 640], to: [900, 548] },
+  { name: 'TexOk and Gulf Coast mainline', zones: ['TexOk', 'Gulf Coast Mainline'], at: [945, 1215], to: [790, 1180] },
+  { name: 'South Texas', zones: ['South Texas'], at: [110, 1440], to: [552, 1614] },
+  { name: 'Louisiana (LNG)', zones: ['Louisiana'], at: [930, 1560], to: [850, 1452] },
+];
+const ovlColor = (u, f, closed) => (closed ? '#d7263d' : !f ? '#8a8a8a' : u >= 95 ? '#d7263d' : u >= 85 ? '#f0a500' : '#2e8b57');
+const ovlSh = (v) => (!v ? '0' : Math.abs(v) >= 1e6 ? d3.format('.2f')(v / 1e6) + 'M' : Math.round(v / 1e3) + 'K');
+function ovlSegs(s) { // per segment: flow and tightest location in each direction
+  const out = {};
+  NG.segRows(s).forEach((r) => {
+    const o = out[r.seg] || (out[r.seg] = { seg: r.seg, line: r.line, rows: [], TD1: null, TD2: null, closed: false });
+    o.rows.push(r); if (+r.op_cap <= 1) o.closed = true;
+    const d = r.flow_dir; const cur = o[d]; const f = +r.sched_dth, u = +r.util_pct;
+    if (!cur) o[d] = { f, u, r }; else { if (f > cur.f) cur.f = f; if (u > cur.u) { cur.u = u; cur.r = r; } }
+  });
+  return out;
+}
+dash.draw('ovl-sub', (el) => {
+  const s = NG.sel(); if (!s) { el.textContent = '—'; return; }
+  el.textContent = NG.dayLabel(s.day) + ', ' + s.cyc + '. Each segment is coloured by its fullest posted location in its main direction of flow, against operating capacity. Boxes show the zone balance, system storage, the REX receipt at Moultrie and the Chicago market segments.';
+});
+dash.draw('ovl', (el) => {
+  const s = NG.sel(); const st = NG.status('segment_flows', 'zone_balance', 'storage', 'point_sched', 'cycle_totals');
+  if (!s || st !== 'ok') { NG.empty(el, st); return; }
+  const sg = ovlSegs(s);
+  let img = el.querySelector('img');
+  if (!img) { img = document.createElement('img'); img.src = OVL_IMG; img.alt = 'NGPL segment and location map (Kinder Morgan)'; el.append(img); }
+  const W = el.clientWidth || 1150;
+  const svg = d3.select(el).selectAll('svg').data([0]).join('svg').attr('viewBox', OVL_VB.join(' ')).attr('preserveAspectRatio', 'xMidYMid meet').attr('role', 'img').attr('aria-label', 'NGPL balance overlay for ' + s.day + ' ' + s.cyc);
+  svg.selectAll('*').remove();
+  const tip = d3.select(el).selectAll('.tip').data([0]).join('div').attr('class', 'tip').style('display', 'none');
+  const showTip = (ev, lines) => { const [px, py] = d3.pointer(ev, el); tip.style('display', 'block').style('left', Math.min(px + 12, W - 310) + 'px').style('top', (py + 14) + 'px'); tip.selectAll('div').data(lines).join('div').text((t) => t); };
+  const hideTip = () => tip.style('display', 'none');
+  const flows = Object.values(sg).map((o) => Math.max(o.TD1 ? o.TD1.f : 0, o.TD2 ? o.TD2.f : 0));
+  const wd = d3.scaleSqrt().domain([0, d3.max(flows) || 1]).range([3, 14]);
+  const gC = svg.append('g'); const gB = svg.append('g'); const gA = svg.append('g'); const gT = svg.append('g');
+  const line = d3.line();
+  Object.entries(OVL_SEG).forEach(([k, flat]) => {
+    const p = []; for (let i = 0; i < flat.length; i += 2) p.push([flat[i], flat[i + 1]]);
+    const o = sg[k]; if (!o) return;
+    const f1 = o.TD1 ? o.TD1.f : 0, f2 = o.TD2 ? o.TD2.f : 0; const rev = f2 > f1; const m = rev ? o.TD2 : o.TD1; const f = Math.max(f1, f2); const u = m ? m.u : 0;
+    const col = ovlColor(u, f, o.closed && !f); const sw = f ? wd(f) : 2.5;
+    gC.append('path').attr('d', line(p)).style('fill', 'none').style('stroke', '#fff').style('stroke-width', sw + 3).style('stroke-linejoin', 'round').style('opacity', 0.9);
+    gB.append('path').attr('d', line(p)).style('fill', 'none').style('stroke', col).style('stroke-width', sw).style('stroke-linejoin', 'round').style('stroke-dasharray', f ? null : '5 4')
+      .on('pointerenter pointermove', (ev) => showTip(ev, ['Seg ' + k + ', ' + o.line + (o.closed && !f ? ' (closed)' : '')].concat(o.rows.map((r) => r.description + ' ' + r.flow_dir + ': ' + NG.fmt(+r.sched_dth) + ' of ' + NG.fmt(+r.op_cap) + ' (' + (+r.util_pct).toFixed(1) + '%)')))).on('pointerleave', hideTip);
+    if (f && p.length >= 2) {
+      const mi = Math.floor((p.length - 1) / 2); const a0 = p[mi], a1 = p[mi + 1]; const mx = (a0[0] + a1[0]) / 2, my = (a0[1] + a1[1]) / 2;
+      let ang = Math.atan2(a1[1] - a0[1], a1[0] - a0[0]) * 180 / Math.PI; if (rev) ang += 180;
+      gA.append('path').attr('d', 'M-5,-5 L5,0 L-5,5 Z').attr('transform', 'translate(' + mx + ',' + my + ') rotate(' + ang + ')').style('fill', '#fff').style('stroke', '#222').style('stroke-width', 1).style('pointer-events', 'none');
+    }
+    if (u >= 95 && f) { const [lx, ly] = p[Math.floor((p.length - 1) / 2)]; gA.append('text').attr('class', 'oh').attr('x', lx + 9).attr('y', ly - 6).text(Math.round(u) + '%'); }
+  });
+  OVL_STOR.forEach(([n, x, y]) => gA.append('circle').attr('cx', x).attr('cy', y).attr('r', 7).style('fill', 'none').style('stroke', '#222').style('stroke-width', 2).on('pointerenter pointermove', (ev) => showTip(ev, [n + ' storage. NGPL posts one system storage total (loc 47422), so fields are not split.'])).on('pointerleave', hideTip));
+  const box = (x, y, w, lines, to, hot, tipLines) => {
+    const h = 12 + lines.length * 17; const g = gT.append('g');
+    if (to) g.append('line').attr('x1', x + w / 2).attr('y1', y + h / 2).attr('x2', to[0]).attr('y2', to[1]).style('stroke', '#222').style('stroke-width', 1).style('stroke-dasharray', '3 2');
+    if (to) g.append('circle').attr('cx', to[0]).attr('cy', to[1]).attr('r', 2.5).style('fill', '#222');
+    g.append('rect').attr('x', x).attr('y', y).attr('width', w).attr('height', h).attr('rx', 4).style('fill', 'rgba(255,255,255,0.95)').style('stroke', hot ? '#d7263d' : '#222').style('stroke-width', hot ? 2.5 : 1.2);
+    lines.forEach((t, i) => g.append('text').attr('x', x + 7).attr('y', y + 18 + i * 17).attr('class', i === 0 ? 'ot' : 'ol').text(t));
+    if (tipLines) g.on('pointerenter pointermove', (ev) => showTip(ev, tipLines)).on('pointerleave', hideTip);
+  };
+  const zr = dash.data('zone_balance').data.filter((r) => r.gas_day === s.day && r.cycle === s.cyc);
+  OVL_ZONE.forEach((z) => {
+    const rows = zr.filter((r) => z.zones.includes(r.zone)); const rc = d3.sum(rows, (r) => +r.receipts_dth); const dl = d3.sum(rows, (r) => +r.deliveries_dth); const net = rc - dl;
+    box(z.at[0], z.at[1], z.name.length > 20 ? 230 : 205, [z.name, 'In ' + ovlSh(rc) + '  ·  Out ' + ovlSh(dl), 'Net ' + (net >= 0 ? '+' : '-') + ovlSh(Math.abs(net)) + (net >= 0 ? ' pushed out' : ' pulled in')], z.to, false,
+      rows.map((r) => r.zone + ': receipts ' + NG.fmt(+r.receipts_dth) + ', deliveries ' + NG.fmt(+r.deliveries_dth) + ', net ' + NG.sgn(+r.net_dth)));
+  });
+  const md = zr.filter((r) => r.zone === 'Market Delivery'); const mdl = d3.sum(md, (r) => +r.deliveries_dth);
+  const mk = Object.values(sg).filter((o) => +o.seg >= 30 && o.TD1).sort((a, b) => b.TD1.u - a.TD1.u); const top = mk[0];
+  box(1095, 420, 175, ['Chicago market', 'Deliveries ' + ovlSh(mdl), top ? 'Seg ' + top.seg + ' at ' + Math.round(top.TD1.u) + '%' : 'No segment data'], [1060, 520], top && top.TD1.u >= 95,
+    ['Market Delivery zone deliveries ' + NG.fmt(mdl) + '. Market segments 30 to 40:'].concat(mk.map((o) => 'Seg ' + o.seg + ' ' + o.TD1.r.description + ': ' + NG.fmt(o.TD1.f) + ' of ' + NG.fmt(+o.TD1.r.op_cap) + ' (' + o.TD1.u.toFixed(1) + '%)')));
+  const sr = dash.data('storage').data.find((r) => r.gas_day === s.day && r.cycle === s.cyc);
+  if (sr) box(760, 800, 215, ['Storage (system)', 'Withdrawal ' + ovlSh(+sr.withdrawal_dth) + ' of ' + ovlSh(+sr.wd_cap), 'Injection ' + ovlSh(+sr.injection_dth) + ' of ' + ovlSh(+sr.inj_cap)], null, +sr.withdrawal_dth >= 0.95 * +sr.wd_cap,
+    ['System storage, loc 47422: withdrawal ' + NG.fmt(+sr.withdrawal_dth) + ', injection ' + NG.fmt(+sr.injection_dth) + '. Rings mark the storage fields on the map.']);
+  const rx = dash.data('point_sched').data.find((r) => r.gas_day === s.day && r.cycle === s.cyc && r.point_key === '44413-R');
+  const rv = rx ? +rx.sched_dth : 0;
+  box(1100, 880, 165, ['REX at Moultrie', 'Receipt ' + NG.fmt(rv), (rx && rx.util_pct !== '' ? (+rx.util_pct).toFixed(0) + '% of 1.75M' : 'Capacity 1.75M')], [1052, 672], false,
+    ['REX/NGPL Moultrie (44413), receipt on seg 28, Iowa-Illinois zone: ' + NG.fmt(rv) + ' scheduled.']);
+});
+// Zoomable NGPL map: real geography. Segment lines are fitted from NGPL's segment map and each meter's county; pins sit on their segment nearest their county.
+const NMAP_GEO = '/_blob/95ea3484a7bb7c536a3873427ec2e2b8';
+const NMAP_ZONES = [['Permian', ['Permian'], -103.6, 32.4], ['Midcontinent', ['Midcontinent'], -100.6, 36.6], ['Amarillo mainline', ['Amarillo Mainline'], -97.9, 39.6], ['Iowa-Illinois', ['Iowa-Illinois'], -91.6, 42.2], ['TexOk', ['TexOk'], -96.4, 32.6], ['Gulf Coast mainline', ['Gulf Coast Mainline'], -91.9, 35.6], ['South Texas', ['South Texas'], -97.4, 28.4], ['Louisiana (LNG)', ['Louisiana'], -92.6, 29.2], ['Market Delivery', ['Market Delivery'], -86.7, 41.5]];
+const NMAP_ST = { '35': 'NM', '48': 'TX', '40': 'OK', '20': 'KS', '31': 'NE', '19': 'IA', '17': 'IL', '29': 'MO', '05': 'AR', '22': 'LA', '18': 'IN', '55': 'WI', '08': 'CO', '27': 'MN', '28': 'MS', '21': 'KY', '47': 'TN', '46': 'SD' };
+NG.nm = NG.nm || { layers: { R: true, D: true, Z: false, zone: true, fac: true, cty: true }, t: null, focus: null };
+function nmapGeo() {
+  if (!NG._geoP) NG._geoP = fetch(NMAP_GEO).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((g) => { NG._geo = g; dash.draw('nmap'); }).catch((e) => { NG._geoErr = String(e); dash.draw('nmap'); });
+  return NG._geo;
+}
+dash.draw('nmap-sub', (el) => {
+  const s = NG.sel(); if (!s) { el.textContent = '—'; return; }
+  el.textContent = NG.dayLabel(s.day) + ', ' + s.cyc + '. Scroll or pinch to zoom, drag to pan. Meter numbers appear as you zoom in. Hover over a segment or pin for its numbers.';
+});
+dash.draw('nmap', (el) => {
+  const s = NG.sel(); const st = NG.status('segment_flows', 'zone_balance', 'storage', 'point_sched', 'points', 'cycle_totals');
+  if (!s || st !== 'ok') { NG.empty(el, st); return; }
+  const geo = nmapGeo();
+  if (!geo) { el.textContent = NG._geoErr ? 'The map outlines failed to load (' + NG._geoErr + ').' : 'Loading map…'; return; }
+  if (!el.querySelector('svg')) el.textContent = '';
+  const L = NG.nm.layers;
+  const W = el.clientWidth || 900; const H = Math.max(460, Math.min(720, Math.round(W * 0.72)));
+  el.style.height = H + 'px';
+  const proj = d3.geoConicConformal().parallels([30, 40]).rotate([96, 0]).fitExtent([[12, 12], [W - 12, H - 12]], { type: 'MultiPoint', coordinates: [[-104.8, 26.9], [-97, 26.6], [-87.3, 29.5], [-87.3, 42.6], [-96, 42.4], [-104.8, 42.4]] });
+  const path = d3.geoPath(proj); const P = (ll) => proj(ll);
+  const svg = d3.select(el).selectAll('svg').data([0]).join('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Zoomable NGPL map for ' + s.day + ' ' + s.cyc);
+  svg.selectAll('*').remove();
+  const tip = d3.select(el).selectAll('.tip').data([0]).join('div').attr('class', 'tip').style('display', 'none');
+  const showTip = (ev, lines) => { const [px, py] = d3.pointer(ev, el); tip.style('display', 'block').style('left', Math.min(px + 12, W - 300) + 'px').style('top', Math.min(py + 14, H - 40) + 'px'); tip.selectAll('div').data(lines).join('div').text((t) => t); };
+  const hideTip = () => tip.style('display', 'none');
+  const gZ = svg.append('g'); // scales with zoom: outlines and pipe
+  const gP = svg.append('g'); // stays crisp: pins, labels
+  gZ.append('g').selectAll('path').data(geo.states).join('path').attr('d', path).attr('class', 'nm-st').attr('data-w', 1.2);
+  if (L.cty) gZ.append('path').datum(geo.counties).attr('d', path).attr('class', 'nm-cty').attr('data-w', 0.5);
+  gZ.append('path').datum(geo.nation).attr('d', path).attr('class', 'nm-nat').attr('data-w', 1.4);
+  // segments
+  const sg = ovlSegs(s);
+  const flows = Object.values(sg).map((o) => Math.max(o.TD1 ? o.TD1.f : 0, o.TD2 ? o.TD2.f : 0));
+  const wd = d3.scaleSqrt().domain([0, d3.max(flows) || 1]).range([2.5, 12]);
+  const allSeg = Object.assign({}, geo.seg, geo.mkt);
+  const arrows = [];
+  Object.entries(allSeg).forEach(([k, ll]) => {
+    const o = sg[k]; if (!o || ll.length < 2) return;
+    const f1 = o.TD1 ? o.TD1.f : 0, f2 = o.TD2 ? o.TD2.f : 0; const rev = f2 > f1; const m = rev ? o.TD2 : o.TD1; const f = Math.max(f1, f2); const u = m ? m.u : 0;
+    const d = path({ type: 'LineString', coordinates: ll }); const isMkt = !geo.seg[k];
+    gZ.append('path').attr('d', d).attr('class', 'nm-case').attr('data-w', (f ? wd(f) : 2) + 3);
+    gZ.append('path').attr('d', d).attr('class', 'nm-seg').style('stroke', ovlColor(u, f, o.closed && !f)).attr('data-w', f ? wd(f) : 2).attr('data-da', f ? (isMkt ? '6 3' : '') : '4 4')
+      .on('pointerenter pointermove', (ev) => showTip(ev, ['Seg ' + k + ', ' + o.line + (o.closed && !f ? ' (closed)' : '') + (isMkt ? ' (spoke toward its meters, not the real route)' : '')].concat(o.rows.map((r) => r.description + ' ' + r.flow_dir + ': ' + NG.fmt(+r.sched_dth) + ' of ' + NG.fmt(+r.op_cap) + ' (' + (+r.util_pct).toFixed(1) + '%)')))).on('pointerleave', hideTip);
+    if (f) { const mi = Math.floor((ll.length - 1) / 2); arrows.push({ a: ll[mi], b: ll[mi + 1], rev, u, k }); }
+  });
+  // pins
+  const pm = NG.pts(); const rows = dash.data('point_sched').data.filter((r) => r.gas_day === s.day && r.cycle === s.cyc);
+  const seen = new Set(rows.map((r) => r.point_key));
+  const pins = rows.filter((r) => geo.pins[r.loc]).map((r) => ({ r, p: pm[r.point_key] || {}, ll: geo.pins[r.loc], v: +r.sched_dth }));
+  if (L.Z) Object.values(pm).forEach((p) => { if (!seen.has(p.point_key) && geo.pins[p.loc]) pins.push({ r: { loc: p.loc, name: p.name, dir: p.dir, seg: p.seg, zone: p.zone, sched_dth: 0, point_key: p.point_key }, p, ll: geo.pins[p.loc], v: 0 }); });
+  const shown = pins.filter((q) => (q.v > 0 ? L[q.r.dir === 'Receipt' ? 'R' : 'D'] : L.Z));
+  const rr = d3.scaleSqrt().domain([0, d3.max(pins, (q) => q.v) || 1]).range([2.2, 13]);
+  const gFac = gP.append('g'); const gArr = gP.append('g'); const gPin = gP.append('g'); const gLab = gP.append('g'); const gZone = gP.append('g');
+  if (L.fac) {
+    (geo.cs || []).forEach(([n, lo, la]) => gFac.append('rect').datum([lo, la]).attr('class', 'nm-cs').attr('width', 6).attr('height', 6).on('pointerenter pointermove', (ev) => showTip(ev, ['Compressor station ' + n + ' (position read from the NGPL map)'])).on('pointerleave', hideTip));
+    (geo.stor || []).forEach(([n, lo, la]) => gFac.append('path').datum([lo, la]).attr('class', 'nm-stor').attr('d', 'M0,-7 L6,4 L-6,4 Z').on('pointerenter pointermove', (ev) => showTip(ev, [n + ' storage field. NGPL posts one system storage total (loc 47422).'])).on('pointerleave', hideTip));
+  }
+  arrows.forEach((a) => { const p0 = P(a.a), p1 = P(a.b); let ang = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]) * 180 / Math.PI; if (a.rev) ang += 180; a.ang = ang; a.mid = [(a.a[0] + a.b[0]) / 2, (a.a[1] + a.b[1]) / 2]; gArr.append('path').datum(a).attr('class', 'nm-arr').attr('d', 'M-5,-4.5 L5,0 L-5,4.5 Z'); });
+  shown.sort((a, b) => b.v - a.v).forEach((q) => {
+    const rec = q.r.dir === 'Receipt'; const col = dash.colors[rec ? 0 : 1];
+    q.el = gPin.append('circle').datum(q).attr('class', 'nm-pin' + (q.v ? '' : ' z') + (NG.nm.focus === q.r.loc ? ' on' : '')).style('fill', q.v ? col : 'none').style('stroke', q.v ? 'var(--color-panel)' : col)
+      .on('pointerenter pointermove', (ev) => showTip(ev, [q.r.name + ' (loc ' + q.r.loc + ')', (rec ? 'Receipt' : 'Delivery') + ' · ' + (q.p.type_label || '') + (q.p.counterparty ? ' · ' + q.p.counterparty : ''), 'Seg ' + q.r.seg + ' · ' + (q.r.zone || '') + ' zone' + (q.p.county ? ' · ' + q.p.county + ', ' + q.p.state : '') + (q.ll[2] ? ' · position approximate' : ''), 'Scheduled ' + NG.fmt(q.v) + (q.r.chg_dth !== undefined && q.r.chg_dth !== '' ? ' (' + NG.sgn(+q.r.chg_dth) + ' vs cycle before)' : '') + (q.r.util_pct ? ' · ' + (+q.r.util_pct).toFixed(1) + '% of ' + NG.fmt(+q.p.op_cap_latest) : '')])).on('pointerleave', hideTip);
+  });
+  if (L.zone) {
+    const zr = dash.data('zone_balance').data.filter((r) => r.gas_day === s.day && r.cycle === s.cyc);
+    NMAP_ZONES.forEach(([n, zs, lo, la]) => {
+      const rws = zr.filter((r) => zs.includes(r.zone)); if (!rws.length) return; const rc = d3.sum(rws, (r) => +r.receipts_dth); const dl = d3.sum(rws, (r) => +r.deliveries_dth); const net = rc - dl;
+      const g = gZone.append('g').datum([lo, la]).attr('class', 'nm-zone');
+      const t = g.append('text').attr('y', 0); t.append('tspan').attr('x', 0).attr('class', 'zt').text(n);
+      t.append('tspan').attr('x', 0).attr('dy', 14).text('In ' + ovlSh(rc) + ' · Out ' + ovlSh(dl));
+      t.append('tspan').attr('x', 0).attr('dy', 14).attr('class', net >= 0 ? 'zp' : 'zn').text('Net ' + (net >= 0 ? '+' : '-') + ovlSh(Math.abs(net)));
+    });
+    const sr = dash.data('storage').data.find((r) => r.gas_day === s.day && r.cycle === s.cyc);
+    if (sr) { const g = gZone.append('g').datum([-99.3, 34.6]).attr('class', 'nm-zone'); const t = g.append('text'); t.append('tspan').attr('x', 0).attr('class', 'zt').text('Storage (system)'); t.append('tspan').attr('x', 0).attr('dy', 14).text('Withdrawal ' + ovlSh(+sr.withdrawal_dth) + ' · Injection ' + ovlSh(+sr.injection_dth)); }
+  }
+  Object.entries(NMAP_ST).forEach(([id, ab]) => { const f = geo.states.find((x) => x.id === id); if (f) gZ.append('text').attr('class', 'nm-stl').attr('transform', 'translate(' + path.centroid(f) + ')').text(ab); });
+  const place = (t) => {
+    const k = t.k; NG.nm.t = t;
+    gZ.attr('transform', t);
+    gZ.selectAll('path[data-w]').style('stroke-width', function () { return (+this.dataset.w / k) + 'px'; }).style('stroke-dasharray', function () { return this.dataset.da ? this.dataset.da.split(' ').map((x) => x / k).join(' ') : null; });
+    gZ.selectAll('.nm-stl').style('font-size', (13 / k) + 'px');
+    const at = (ll) => t.apply(P(ll));
+    gFac.selectAll('rect').attr('x', (d) => at(d)[0] - 3).attr('y', (d) => at(d)[1] - 3).style('display', k >= 2 ? null : 'none');
+    gFac.selectAll('path').attr('transform', (d) => 'translate(' + at(d) + ')');
+    gArr.selectAll('path').attr('transform', (a) => 'translate(' + at(a.mid) + ') rotate(' + a.ang + ')');
+    const grow = Math.min(2.2, Math.sqrt(k));
+    gPin.selectAll('circle').attr('cx', (q) => at(q.ll)[0]).attr('cy', (q) => at(q.ll)[1]).attr('r', (q) => (q.v ? rr(q.v) : 2.2) * (0.6 + 0.4 * grow));
+    gLab.selectAll('*').remove();
+    if (k >= 4) {
+      const [[x0, y0], [x1, y1]] = [[0, 0], [W, H]]; let n = 0;
+      shown.forEach((q) => { const [x, y] = at(q.ll); if (x < x0 || x > x1 || y < y0 || y > y1 || n > 160) return; if (!q.v && k < 10) return; n++;
+        gLab.append('text').attr('class', 'nm-lab').attr('x', x + (q.v ? rr(q.v) : 2) + 3).attr('y', y + 3).text(q.r.loc + (k >= 12 ? ' ' + q.r.name : '')); });
+      if (k >= 3) gFac.selectAll('rect').each(function (d, i) { const [x, y] = at(d); gLab.append('text').attr('class', 'nm-csl').attr('x', x + 5).attr('y', y - 4).text('CS ' + geo.cs[i][0]); });
+    }
+    gZone.selectAll('g').attr('transform', (d) => 'translate(' + at(d) + ')').style('display', k <= 3 ? null : 'none');
+  };
+  const zoom = d3.zoom().extent([[0, 0], [W, H]]).scaleExtent([1, 60]).translateExtent([[-W * 0.2, -H * 0.2], [W * 1.2, H * 1.2]]).on('zoom', (ev) => place(ev.transform));
+  svg.call(zoom).on('dblclick.zoom', null);
+  NG.nm.zoom = zoom; NG.nm.svg = svg; NG.nm.P = P; NG.nm.W = W; NG.nm.H = H;
+  svg.call(zoom.transform, NG.nm.t || d3.zoomIdentity);
+});
+dash.draw('nmap-ctl', (el) => {
+  if (el.dataset.ready) return; el.dataset.ready = '1';
+  const z = (f) => { const n = NG.nm; if (n.svg) n.svg.transition().duration(300).call(n.zoom.scaleBy, f); };
+  el.querySelector('[data-z="in"]').onclick = () => z(1.8);
+  el.querySelector('[data-z="out"]').onclick = () => z(1 / 1.8);
+  el.querySelector('[data-z="reset"]').onclick = () => { const n = NG.nm; n.focus = null; if (n.svg) n.svg.transition().duration(400).call(n.zoom.transform, d3.zoomIdentity); };
+  el.querySelectorAll('input[type=checkbox]').forEach((c) => { c.checked = !!NG.nm.layers[c.dataset.l]; c.onchange = () => { NG.nm.layers[c.dataset.l] = c.checked; dash.draw('nmap'); }; });
+  const q = el.querySelector('input[type=search]');
+  q.onchange = () => {
+    const v = q.value.trim().toLowerCase(); if (!v || !NG._geo) return;
+    const pm = Object.values(NG.pts()); const hit = pm.find((p) => p.loc === v) || pm.find((p) => (p.name + ' ' + (p.counterparty || '')).toLowerCase().includes(v));
+    const ll = hit && NG._geo.pins[hit.loc]; const n = NG.nm; if (!ll || !n.svg) { q.setCustomValidity('No pin found'); q.reportValidity(); return; }
+    q.setCustomValidity(''); n.focus = hit.loc; const [x, y] = n.P(ll); const k = 12;
+    dash.draw('nmap'); n.svg.transition().duration(600).call(n.zoom.transform, d3.zoomIdentity.translate(n.W / 2 - k * x, n.H / 2 - k * y).scale(k));
+  };
+});
+dash.draw('nm-sw-r', (el) => { el.style.background = dash.colors[0]; });
+dash.draw('nm-sw-d', (el) => { el.style.background = dash.colors[1]; });
+</script>

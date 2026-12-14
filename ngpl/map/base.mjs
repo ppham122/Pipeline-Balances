@@ -1,0 +1,14 @@
+import * as topo from 'topojson-client'; import * as simp from 'topojson-simplify'; import fs from 'fs';
+let us = JSON.parse(fs.readFileSync('node_modules/us-atlas/counties-10m.json'));
+us = simp.simplify(simp.presimplify(us), 0.0004);
+const keepSt = new Set(['35','48','40','20','31','19','17','29','05','22','08','56','46','27','55','18','21','47','28','01','30','38','26','39','12','13']);
+const q = (c) => Math.round(c * 1000) / 1000;
+const qc = (g) => JSON.parse(JSON.stringify(g, (k, v) => (typeof v === 'number' && k !== 'id' ? q(v) : v)));
+const st = topo.feature(us, us.objects.states).features.filter((f) => keepSt.has(f.id)).map((f) => ({ type: 'Feature', id: f.id, properties: { n: f.properties.name }, geometry: qc(f.geometry) }));
+const focus = new Set(['35','48','40','20','31','19','17','29','05','22','18','55']);
+const cm = topo.mesh(us, us.objects.counties, (a, b) => a !== b && focus.has(a.id.slice(0, 2)) && a.id.slice(0, 2) === b.id.slice(0, 2));
+const nation = topo.mesh(us, us.objects.nation);
+const core = JSON.parse(fs.readFileSync('geo_core.json'));
+const out = { states: st, counties: qc(cm), nation: qc(nation), ...core };
+fs.writeFileSync('ngpl_geo.json', JSON.stringify(out));
+console.log(fs.statSync('ngpl_geo.json').size, st.length);

@@ -1,0 +1,38 @@
+seg,line,zone_guess,area,example_points
+7,Amarillo,Z1 Permian,Permian (SE NM),OXY Indian Basin 1753; DCP Big Eddy 25776; Holly Energy 44836
+9,Amarillo,Z1 Permian,Permian (Waha/Jal),El Paso Jal 3083; Enstor Grama Ridge 45373; Whitewater 49574; Agave Shoe Bar 1759; Lucid Rojo Toro 50169; TRN Lockridge 54824
+8,Amarillo,Z1 Permian,TX Panhandle west (CS 168 Bailey Co),Targa Saunders 908135; Hereford 42609; ONEOK Westex 11442; Atmos Muleshoe 11433
+5,Amarillo,Z2 Midcontinent,TX Panhandle,Marathon Rocky 42720; Midcoast TX #1 5332
+6,Amarillo,Z2 Midcontinent,TX Panhandle (Pampa/Kelton),MarkWest Buffalo Creek 47097; Pampa Gray 47686; ONEOK Westex 905570
+4,Amarillo,Z2 Midcontinent,NW Oklahoma,Morrow Woodward 44622; ONEOK GT 3000
+3,Amarillo,Z2 Midcontinent,W Oklahoma,EMP-EGT 905565; ONEOK FS 5388; MarkWest 44627
+10,Amarillo,Z2 Midcontinent,OK Panhandle (Forgan/Beaver),CIG Forgan 905207; El Paso Moore 3251; S Star Beaver 46856
+11,Amarillo,Z7 Amarillo Mainline,Kansas/Nebraska,REX 42499; Cheyenne Plains 41543; Pony Express 47225; Southern Star 5418/5423; Kansas Gas 3063
+12,Amarillo,Z7 Amarillo Mainline,Nebraska,Trailblazer 902900; OPPD 39865; Black Hills CDP 41074
+13,Amarillo,Z7 Amarillo Mainline,Iowa,NNG 900203; Northern Border Harper 908090; MidAmerican CDP 10568; IPLC CDP 25250
+14,Amarillo,Z9 Iowa-Illinois,Iowa/Illinois to Chicago,Ameren IL CDP AM 46594; Grain Processing 8021
+1,A/G Line,Z3 Texok,S Oklahoma (Madill),ONG Madill 36129; Carrera Madill 901477
+2,A/G Line,Z3 Texok,Central Oklahoma (Grady),Marathon Gracemont 41941; DCP Chitwood 901458; Targa 44652
+15,A/G Line,Z3 Texok,S Oklahoma (Carter),Midship Carter 50146; Midship Bryan 50164; Scoopex 49618; Valero 3952
+16,A/G Line,Z3 Texok,Arkoma (E Oklahoma),EMP-EOIT Limestone 25686; BP Red Oak 904567; WSGP Arkoma 53583
+17,A/G Line,Z3 Texok,N Texas,KMNTP 39772/42369; Enlink Atmos TX 41796; MEP 44439; Lonestar 905582
+18,Gulf Coast,Z4 South Texas,S Texas (Thompsonville),Enterprise Thompsonville 24001; KM Tejas #2 3107
+20,Gulf Coast,Z4 South Texas,S Texas (Agua Dulce),Net Mexico 47226; Agua Dulce 46832; Whistler 54849
+21,Gulf Coast,Z4 South Texas,S Texas,KMTP Hagist Ranch 6216
+22,Gulf Coast,Z4 South Texas,TX Gulf Coast (Katy/Wharton),Katy Hub; Cheniere Corpus Christi 48934; Tres Palacios 44657; Gulf South 48530
+25,Gulf Coast,Z3 Texok,SE Texas (CS 302 Jefferson),Golden Pass 44528; Moss Bluff 3817; FGT 3618; KMTP 903643
+26,Gulf Coast,Z3 Texok,East Texas,HPL 42511; Enable MRT 900955; Enterprise Beckville 3352; MEP Atlanta 44602
+23,LA Line,Z5 Louisiana,SW Louisiana (Johnson Bayou),Sabine Pass LNG 46622; KMLP 44405; Transco Johnson Bayou 44408; Trunkline Lakeside 900548
+24,LA Line,Z5 Louisiana,S Louisiana (Henry Hub/Vermilion),Sabine Henry Hub 3592; FGT Vermilion 7936; Jefferson Island 25731
+27,Gulf Coast,Z8 Gulf Coast Mainline,Arkansas/Missouri,Texas Gas Bald Knob 44592; Ozark 3988; Fayetteville Express 45247; Ameren UE 41912
+28,Gulf Coast,Z9 Iowa-Illinois,Central Illinois,REX Moultrie 44413; PEPL 906103; Alliance Joliet 37207; ANR Joliet 906104; Ameren IL GC 46595
+29,Market,Z6 Market Delivery,N Illinois/Wisconsin,Invenergy Nelson 56331; IPLC Clinton 901028; WE Energies Genoa 909294
+30,Market,Z6 Market Delivery,Chicago (Nicor),NICOR CDP 9258
+31,Market,Z6 Market Delivery,Chicago (Peoples),PGLC CDP 909285
+32,Market,Z6 Market Delivery,Chicago,Midgen NRG 48566
+33,Market,Z6 Market Delivery,Joliet/Channahon,Guardian 40400; Midwestern Channahon 906107; ANR Joliet #2 904758
+34,Market,Z6 Market Delivery,Herscher storage,Midwestern Herscher 25400; Herscher storage
+36,Market,Z6 Market Delivery,NW Indiana,NIPSCO CDP 909260; Crossroads 10751
+37,Market,Z6 Market Delivery,N Illinois,ANR Woodstock 6100
+39,Market,Z6 Market Delivery,Zion/Wisconsin,Calpine Zion 40257; WE Energies 907112
+40,Market,Z6 Market Delivery,North Shore,North Shore CDP 9254; Aurora LSP 37435

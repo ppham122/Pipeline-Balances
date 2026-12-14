@@ -13,3 +13,16 @@ The fetcher keeps one posting per day, skips archived Intraday 3 dates, and can 
 Sabine R is into Sabine. D is out. Sum each direction separately for locations with standalone HH in the name. The difference is scheduled net receipts at those connections. Add the net of all other posted locations to get the system residual. Schedules cannot trace an individual molecule or determine the reason for that residual. The chart uses MDth, thousands of Dth. All volume CSV fields use Dth for the indicated gas day. Blank prices mean no observation. The EIA series is aligned by calendar date with no delivery strip adjustment.
 
 Raw Sabine links are in meters.csv. Daily spot series https://www.eia.gov/dnav/ng/hist/rngwhhdD.htm
+
+# Rockies Express (REX) and NGPL models
+
+| Folder | What it is |
+|---|---|
+| `rex/` | Rockies Express (Tallgrass EBB): browser collector, build scripts, parsed CSVs, 90-day history, dashboard page |
+| `ngpl/` | NGPL (Kinder Morgan EBB): browser collector, build script, CSVs, raw pulls, segment map geometry, dashboard page |
+| `study/` | Midwest points and constraints review page and its geo data |
+| `HANDOFF.md` | Full technical handoff for both pipes: data sources, scraping method, file formats, how to refresh |
+
+Start with `HANDOFF.md`, then each folder's `README.md`.
+
+`main` is the live copy. Each update goes on its own branch and is merged only after review.

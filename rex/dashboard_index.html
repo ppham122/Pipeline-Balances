@@ -1,0 +1,694 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+/* VOICE work: a scheduler's morning sheet for one pipe, dense and exact
+   IDEA the pipeline's own schematic: one line, Meeker to Clarington, flow drawn as band width
+   PICTURE system schematic, segment bands sized by scheduled Dth, eastbound vs westbound colour, constraint pins
+   COLOUR theme tokens; series 0 eastbound, series 1 westbound, bad token for constraints
+   TYPE anthropic sans, serif for the big figures
+   LAYOUT title + finding + controls, KPI row, schematic full width, then balance table beside cycle chart, meters, constraints, timeline */
+.rx{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.rx h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 6px;letter-spacing:-.01em}
+.rx h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 4px}
+.rx .lede{font-size:var(--cds-font-size-body);max-width:72ch;margin:0 0 12px}
+.rx .sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0 0 10px}
+.rx .ctl{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:end;margin:8px 0 16px}
+.rx .ctl label{display:grid;gap:4px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.rx .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:var(--cds-gap-md);margin-bottom:var(--cds-gap-lg)}
+.rx .card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg)}
+.rx .k-l{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.rx .k-v{font-family:var(--font-anthropic-serif);font-size:clamp(24px,3vw,32px);line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rx .k-d{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.rx .fig{position:relative;min-height:300px}
+.rx .fig.short{min-height:220px}
+.rx .fig svg{display:block;width:100%;height:100%}
+.rx .fig svg text{font-size:12px;fill:var(--color-fg);paint-order:stroke;stroke:var(--color-panel);stroke-width:3px}
+.rx .fig svg text.m{fill:var(--cds-text-secondary)}
+.rx .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26em),1fr));gap:var(--cds-gap-lg);margin-top:var(--cds-gap-lg)}
+.rx .scroll{overflow-x:auto}
+.rx table{border-collapse:collapse;width:100%;font-size:13px}
+.rx th,.rx td{padding:5px 6px;border-bottom:1px solid var(--color-border-line);text-align:left;vertical-align:top}
+.rx td.n,.rx th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rx th{color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium)}
+.rx .bar{height:8px;border-radius:4px;background:var(--cds-chart-muted);position:relative;min-width:60px}
+.rx .bar i{position:absolute;inset:0 auto 0 0;border-radius:4px}
+.rx .pos{color:var(--color-ok)}.rx .neg{color:var(--color-bad)}
+.rx .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:6px 0}
+.rx .sw{display:inline-block;width:18px;height:8px;border-radius:4px;margin-right:6px;vertical-align:middle}
+.rx .tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 8px;font-size:12px;max-width:260px;z-index:2}
+.rx .pin{color:var(--color-bad);font-weight:var(--cds-font-weight-medium)}
+.rx details{margin-top:var(--cds-gap-lg)}
+.rx summary{cursor:pointer;font-weight:var(--cds-font-weight-medium)}
+.rx .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20em),1fr));gap:var(--cds-gap-lg)}
+.rx .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.rx .sq{display:inline-block;width:8px;height:8px;border:1.5px solid var(--color-fg);margin-right:6px;vertical-align:middle}
+.rx .hub{display:inline-block;width:10px;height:10px;border:2.5px solid var(--color-fg);border-radius:50%;margin-right:6px;vertical-align:middle}
+.rx .fig svg text.hl{font-weight:600;font-size:12.5px}
+.rx .fig svg text.cs{font-size:11px;fill:var(--cds-text-secondary)}
+.rx .fig svg text.st{font-size:11px;fill:var(--cds-text-secondary);opacity:.6;letter-spacing:.12em}
+.rx .corr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:var(--cds-gap-md);align-items:start}
+.rx .hc{border:2px solid var(--color-fg);border-radius:var(--cds-radius);padding:10px}
+.rx .lc{border:1px dashed var(--color-border-line);border-radius:var(--cds-radius);padding:10px;background:var(--color-bg, transparent)}
+.rx .hn{font-family:var(--font-anthropic-serif);font-size:20px;line-height:1.2;margin-bottom:2px}
+.rx .ln{font-weight:var(--cds-font-weight-medium);margin-bottom:2px}
+.rx .hr{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-bottom:6px}
+.rx .lr{font-size:13px;margin:6px 0 2px}
+.rx .lr .bar{margin-top:4px}
+.rx .hc table{font-size:12px}
+.rx .hc td{padding:3px 4px}
+.rx tr.near td{color:var(--color-fg-muted)}
+.rx .lr.m{color:var(--color-fg-muted)}
+.rx .warn{color:var(--color-bad);opacity:.75}
+.rx .ovwrap{overflow-x:auto}
+.rx .ovin{position:relative;min-width:1150px}
+.rx .ovin img{display:block;width:100%;height:auto}
+.rx .ovin svg{position:absolute;inset:0;width:100%;height:100%}
+.rx .ovin svg text.ot{font-size:21px;font-weight:700;fill:#111}
+.rx .ovin svg text.ol{font-size:19px;fill:#222;font-variant-numeric:tabular-nums}
+.rx #hist td{vertical-align:middle}
+.rx #hist tr.grp td{font-weight:var(--cds-font-weight-medium);padding-top:14px;border-bottom:2px solid var(--color-border-line)}
+.rx #hist svg{display:block}
+.rx #hist .hi{color:var(--color-bad)}.rx #hist .lo{color:var(--color-fg-muted)}
+</style>
+<div class="rx">
+  <h1 id="title">Rockies Express pipeline balance</h1>
+  <p class="lede" id="finding" data-draw="finding" data-source="zone_balance segment_flows">—</p>
+  <p class="sub">Scheduled quantities in Dth/d from the Tallgrass EBB (Point and Segment Operationally Available Capacity, pipeline 501), Gas days from 11/28, every posted cycle; Sources shows when each file was last refreshed.</p>
+
+  <div class="ctl">
+    <label for="rx-day">Gas day
+      <select class="dash-select" id="rx-day" data-draw="dayselect" data-source="zone_balance" aria-label="Gas day"></select>
+    </label>
+    <label for="rx-cyc">Cycle
+      <select class="dash-select" id="rx-cyc" aria-label="Cycle">
+        <option>Timely</option><option>Evening</option><option>ID1</option><option>ID2</option><option>ID3</option>
+      </select>
+    </label>
+    <span class="sub" data-draw="postnote" data-source="cycles">—</span>
+  </div>
+
+  <div class="kpis" id="kpis" data-source="zone_balance segment_flows">
+    <div class="card"><div class="k-l">Mainline receipts</div><div class="k-v" data-draw="k-rec">—</div><div class="k-d" data-draw="k-rec-d">—</div></div>
+    <div class="card"><div class="k-l">Mainline deliveries</div><div class="k-v" data-draw="k-del">—</div><div class="k-d" data-draw="k-del-d">—</div></div>
+    <div class="card"><div class="k-l">Zone 3 westbound, Clarington (seg 390)</div><div class="k-v" data-draw="k-z3">—</div><div class="k-d" data-draw="k-z3-d">—</div></div>
+    <div class="card"><div class="k-l">Zone 2 eastbound, Bertrand (seg 250)</div><div class="k-v" data-draw="k-z2">—</div><div class="k-d">Restricted to 1,129,000 by notice 14313</div></div>
+  </div>
+
+  <section class="card" id="map-card">
+    <h2>REX system map: compressors, meters and the four hubs</h2>
+    <p class="sub">Laid out west to east on approximate locations. The Indiana and Ohio end is widened so its stations and meters can be read. Band width is scheduled flow on each segment. A red halo marks a segment at 90% or more of its latest posted operating capacity. Hover over anything for numbers.</p>
+    <div class="legend"><span><i class="sw" data-draw="sw-e"></i>Eastbound flow</span><span><i class="sw" data-draw="sw-w"></i>Westbound flow</span><span><i class="dot" data-draw="sw-r"></i>Receipt meter</span><span><i class="dot" data-draw="sw-d"></i>Delivery meter</span><span><i class="sq"></i>Compressor station</span><span><i class="hub"></i>Hub you follow</span><span class="pin">▲ Notice</span></div>
+    <div class="fig" id="map" data-draw="map" data-source="segment_flows point_sched points notices"></div>
+  </section>
+
+  <section class="card" id="ovl-card" style="margin-top:var(--cds-gap-lg)">
+    <h2>Current balance on the REX system map</h2>
+    <p class="sub" data-draw="ovl-sub">—</p>
+    <div class="legend"><span><i class="sw" style="background:#2e8b57"></i>Under 85% of capacity</span><span><i class="sw" style="background:#f0a500"></i>85 to 95%</span><span><i class="sw" style="background:#d7263d"></i>95% or more</span><span><i class="sw" style="background:#8a8a8a"></i>No flow</span><span>Band width is scheduled flow; arrows show direction</span></div>
+    <div class="ovwrap"><div class="ovin" id="ovl" data-draw="ovl" data-source="segment_flows point_sched points zone_balance"></div></div>
+    <p class="sub">Base map: Rockies Express Pipeline FERC system map (Tallgrass, rev. 10/12/2026). The overlay is placed on the map by hand, so positions are close but not survey-exact.</p>
+  </section>
+
+  <section class="card" id="hub-card" style="margin-top:var(--cds-gap-lg)">
+    <h2>White River Hub to Clarington: the hubs and the constraints between them</h2>
+    <p class="sub" data-draw="hub-sub">—</p>
+    <div class="corr" data-draw="hubs" data-source="point_sched points segment_flows"></div>
+  </section>
+
+  <section class="card" id="hist-card" style="margin-top:var(--cds-gap-lg)">
+    <h2>Where flows normally sit: compressor segments and key meters, last 90 days</h2>
+    <p class="sub" data-draw="hist-sub">—</p>
+    <div class="legend"><span><i class="sw" style="background:var(--cds-chart-muted)"></i>Middle half of days (normal range)</span><span><i class="sw" style="height:2px;border-radius:0;background:var(--color-fg)"></i>Median</span><span><i class="sw" style="height:0;border-top:2px dashed var(--color-bad);border-radius:0"></i>Operating capacity</span><span><i class="dot" style="background:var(--color-fg)"></i>Selected gas day</span></div>
+    <div class="scroll" data-source="history"><table id="hist"><thead><tr><th>Segment or meter</th><th>Daily flow since mid-September</th><th class="n">Selected day</th><th class="n">Median</th><th class="n">Normal range</th><th class="n">Days at 95%+ of cap</th></tr></thead><tbody data-draw="hist"></tbody></table></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card" id="bal-card">
+      <h2>Zone balance</h2>
+      <p class="sub">Receipts minus deliveries by zone. Pools left out. Positive means the zone pushes gas out to its neighbours.</p>
+      <div class="scroll" data-source="zone_balance">
+        <table id="zbal"><thead><tr><th>Zone</th><th class="n">Receipts</th><th class="n">Deliveries</th><th class="n">Net</th></tr></thead><tbody data-draw="zbal"></tbody></table>
+      </div>
+      <p class="sub" data-draw="zbal-note">—</p>
+    </section>
+    <section class="card" id="cyc-card">
+      <h2>Mainline deliveries, every cycle this week</h2>
+      <p class="sub">Each dot is one posted cycle. The ringed dot is the cycle you picked.</p>
+      <div class="fig short" id="cyc" data-draw="cyc" data-source="zone_balance"></div>
+    </section>
+  </div>
+
+  <section class="card" id="meters-card" style="margin-top:var(--cds-gap-lg)">
+    <h2>Throughput by meter</h2>
+    <p class="sub">Scheduled flow against the latest posted operating capacity. Change is against the previous cycle.</p>
+    <div class="two">
+      <div><h2>Receipts</h2><div class="scroll" data-source="point_sched points"><table id="mrec"><thead><tr><th>Point</th><th>Zone</th><th class="n">Scheduled</th><th class="n">Chg</th><th>Use of cap</th></tr></thead><tbody data-draw="mrec"></tbody></table></div></div>
+      <div><h2>Deliveries</h2><div class="scroll" data-source="point_sched points"><table id="mdel"><thead><tr><th>Point</th><th>Zone</th><th class="n">Scheduled</th><th class="n">Chg</th><th>Use of cap</th></tr></thead><tbody data-draw="mdel"></tbody></table></div></div>
+    </div>
+  </section>
+
+  <div class="grid2">
+    <section class="card" id="cons-card">
+      <h2>Constraints: segments near full</h2>
+      <p class="sub">Latest gas day and cycle with capacity pulled, scheduled against operating capacity.</p>
+      <div class="scroll" data-source="segment_flows"><table id="cons"><thead><tr><th>Segment</th><th>Direction</th><th class="n">Scheduled</th><th class="n">Op cap</th><th class="n">Used</th></tr></thead><tbody data-draw="cons"></tbody></table></div>
+    </section>
+    <section class="card" id="notice-card">
+      <h2>Notices</h2>
+      <div class="scroll" data-source="notices"><table id="ntc"><thead><tr><th>Posted</th><th>Type</th><th>Subject and impact</th></tr></thead><tbody data-draw="ntc"></tbody></table></div>
+    </section>
+  </div>
+
+  <section class="card" id="timeline-card" style="margin-top:var(--cds-gap-lg)">
+    <h2>Nomination cycles on REX (Central Clock Time)</h2>
+    <p class="sub">NAESB standard deadlines. The last column is when REX actually posted scheduled quantities for gas day 12/4.</p>
+    <div class="scroll" data-source="cycles"><table id="tl"><thead><tr><th>Cycle</th><th>Nominate by</th><th>Confirm by</th><th>Flow starts</th><th>Bumping</th><th>REX posted</th></tr></thead><tbody data-draw="tl"></tbody></table></div>
+  </section>
+
+  <details>
+    <summary>How this is built, and what is a guess</summary>
+    <p>Zones come from REX location segment numbers: 100 to 120 Meeker (Piceance), 130 to 150 Wamsutter, 160 to 170 Cheyenne Hub, 200s Zone 2 (Cheyenne to Audrain, MO), 300s Zone 3 (Audrain to Clarington, OH), 400 the Seneca lateral, and 600 to 750 the leased Overthrust capacity west of Wamsutter. The 200/300 split at Audrain follows REX's tariff zones; the Zone 1 sub-areas are my grouping.</p>
+    <p>Pools (hub pools, Zone 2/3 delivered pool points, the Cheyenne compression pool) are left out of the balance because they net to zero. Mainline receipts and deliveries do not tie exactly: the gap is fuel, park and loan, and the Wamsutter delivery to Overthrust (loc 42804), part of which rides REX's own leased Overthrust capacity. Treat the gap as an estimate, not a reported number.</p>
+    <p>Data refreshes three times a day (1:15 PM, 5:50 PM and 10:05 PM Central) through the Claude app on your Mac, or whenever you ask Claude to refresh REX.</p><p>Map positions are approximate, placed from the place names in REX segment descriptions. Meeker and Wamsutter compressor stations come from public REX maps, not the EBB. Hub groupings are mine: White River Hub is the White River/REX Meeker meter pair, Lebanon Hub is the hub pool plus the five Warren County deliveries, and Clarington Hub is the hub pool plus the Monroe County receipts and TETCO Clarington.</p>
+  </details>
+</div>
+<script>
+{
+const nf = d3.format(',');
+const sh = (v) => (Math.abs(v) >= 1e6 ? d3.format('.2f')(v / 1e6) + 'M' : Math.round(v / 1e3) + 'K');
+const CY = ['Timely', 'Evening', 'ID1', 'ID2', 'ID3'];
+window.REX = window.REX || { day: null, cycle: 'ID3' };
+const S = window.REX;
+const ok = (...ids) => ids.every((i) => dash.data(i).status === 'ok');
+const num = (v) => +v || 0;
+const fmtDay = (d) => { const [y, m, dd] = d.split('-'); return `${+m}/${+dd}`; };
+function days() { return ok('zone_balance') ? [...new Set(dash.data('zone_balance').data.map((r) => r.gas_day))].sort() : []; }
+function cyclesFor(day) { return ok('zone_balance') ? CY.filter((c) => dash.data('zone_balance').data.some((r) => r.gas_day === day && r.cycle === c)) : []; }
+function pick() {
+  const ds = days(); if (!ds.length) return null;
+  if (!S.day || !ds.includes(S.day)) S.day = ds[ds.length - 2] || ds[0];
+  const cs = cyclesFor(S.day); if (!cs.includes(S.cycle)) S.cycle = cs[cs.length - 1];
+  return { day: S.day, cycle: S.cycle };
+}
+function prevSel(sel) {
+  const order = []; for (const d of days()) for (const c of cyclesFor(d)) order.push([d, c]);
+  const i = order.findIndex(([d, c]) => d === sel.day && c === sel.cycle); return i > 0 ? { day: order[i - 1][0], cycle: order[i - 1][1] } : null;
+}
+function zrows(sel) { return dash.data('zone_balance').data.filter((r) => r.gas_day === sel.day && r.cycle === sel.cycle); }
+function totals(sel) {
+  const rows = zrows(sel).filter((r) => r.zone !== 'Overthrust Lease');
+  return { r: d3.sum(rows, (r) => num(r.receipts_dth)), d: d3.sum(rows, (r) => num(r.deliveries_dth)) };
+}
+function seg(sel, dir, s) { const r = dash.data('segment_flows').data.find((x) => x.gas_day === sel.day && x.cycle === sel.cycle && x.direction === dir && x.seg === s); return r ? num(r.sched_dth) : null; }
+const all = ['finding', 'postnote', 'k-rec', 'k-rec-d', 'k-del', 'k-del-d', 'k-z3', 'k-z3-d', 'k-z2', 'map', 'ovl', 'ovl-sub', 'hubs', 'hub-sub', 'zbal', 'zbal-note', 'cyc', 'mrec', 'mdel', 'cons', 'ntc', 'tl', 'hist', 'hist-sub'];
+const redraw = () => all.forEach((n) => dash.draw(n));
+document.querySelectorAll('#rx-cyc').forEach((el) => el.addEventListener('change', () => { S.cycle = el.value; redraw(); }));
+dash.onData(() => { const s = pick(); document.querySelectorAll('#rx-cyc').forEach((el) => { if (s) el.value = s.cycle; }); });
+
+dash.draw('dayselect', (sel) => {
+  const ds = days(); const s = pick();
+  sel.replaceChildren(...ds.map((d) => new Option(fmtDay(d) + '/2026', d)));
+  if (s) sel.value = s.day;
+  sel.onchange = () => { S.day = sel.value; pick(); document.querySelectorAll('#rx-cyc').forEach((el) => { el.value = S.cycle; }); redraw(); };
+});
+dash.draw('sw-e', (el) => { el.style.background = dash.colors[0]; });
+dash.draw('sw-w', (el) => { el.style.background = dash.colors[1]; });
+
+dash.draw('finding', (el) => {
+  const s = pick(); if (!s || !ok('zone_balance', 'segment_flows')) { el.textContent = '—'; return; }
+  const t = totals(s); const w390 = seg(s, 'Westbound', '390'); const e250 = seg(s, 'Eastbound', '250');
+  const z = zrows(s); const z3 = z.find((r) => r.zone === 'Zone 3');
+  let txt = `Gas day ${fmtDay(s.day)}, ${s.cycle}: REX schedules ${sh(t.r)} of mainline receipts against ${sh(t.d)} of deliveries.`;
+  if (w390 != null) txt += ` Appalachian supply dominates: ${sh(w390)} moves west out of Clarington, while only ${sh(e250 || 0)} moves east past Bertrand in Zone 2.`;
+  else if (z3) txt += ` Zone 3 takes in ${sh(num(z3.receipts_dth))} and delivers ${sh(num(z3.deliveries_dth))}.`;
+  el.textContent = txt;
+});
+dash.draw('postnote', (el) => {
+  const s = pick(); if (!s) { el.textContent = '—'; return; }
+  el.textContent = `Showing ${fmtDay(s.day)} ${s.cycle}. Cycles posted for this day: ${cyclesFor(s.day).join(', ')}.`;
+});
+function kpi(el, f) { const s = pick(); if (!s || !ok('zone_balance', 'segment_flows')) { el.textContent = '—'; return; } el.textContent = f(s); }
+dash.draw('k-rec', (el) => kpi(el, (s) => nf(totals(s).r)));
+dash.draw('k-del', (el) => kpi(el, (s) => nf(totals(s).d)));
+const chg = (s, f) => { const p = prevSel(s); if (!p) return 'First cycle in range'; const d = f(s) - f(p); return `${d >= 0 ? '+' : ''}${nf(d)} vs ${fmtDay(p.day)} ${p.cycle}`; };
+dash.draw('k-rec-d', (el) => kpi(el, (s) => chg(s, (x) => totals(x).r)));
+dash.draw('k-del-d', (el) => kpi(el, (s) => chg(s, (x) => totals(x).d)));
+dash.draw('k-z3', (el) => kpi(el, (s) => { const v = seg(s, 'Westbound', '390'); return v == null ? 'Not pulled' : nf(v); }));
+dash.draw('k-z3-d', (el) => kpi(el, (s) => (seg(s, 'Westbound', '390') == null ? 'Segment flows start 12/1' : 'Operating capacity 3,118,000 on 12/5')));
+dash.draw('k-z2', (el) => kpi(el, (s) => { const v = seg(s, 'Eastbound', '250'); return v == null ? 'Not pulled' : nf(v); }));
+
+const NODES_V1 = { '100': 'Meeker', '130': 'Wamsutter', '200': 'Cheyenne Hub', '240': 'Julesburg', '250': 'Bertrand', '260': 'Steele City', '290': 'Turney', '300': 'Mexico (Audrain)', '320': 'Blue Mound', '340': 'Bainbridge', '350': 'ANR Shelby', '370': 'Hamilton', '380': 'Lebanon', '390': 'Chandlersville' };
+const PINS_V1 = { '140': 'Echo Springs maintenance, 72 MDth/d through 12/4', '240': 'Julesburg maintenance 12/21 to 12/23, 931 MDth/d', '250': 'Bertrand restriction, 1,129 MDth/d until further notice', '380': 'Chandlersville maintenance 12/10 and 12/14 to 16, about 3,055 to 3,086 MDth/d' };
+const ZFILL = { 'Z1 Meeker': 0.05, 'Z1 Wamsutter': 0.08, 'Cheyenne Hub': 0.05, 'Zone 2': 0.08, 'Zone 3': 0.05 };
+const mapV1 = ((el) => {
+  const s = pick();
+  if (!s || !ok('segment_flows')) { el.textContent = dash.data('segment_flows').status === 'error' ? 'Segment flows failed to load.' : '—'; return; }
+  const rows = dash.data('segment_flows').data.filter((r) => r.gas_day === s.day && r.cycle === s.cycle);
+  if (!rows.length) { el.textContent = 'Segment flows were pulled for 12/1 to 12/5 only. Pick one of those gas days to see the schematic.'; return; }
+  const key = (x) => x.replace(/[EW]$/, '');
+  const main = []; const seen = new Set();
+  rows.forEach((r) => { const k = key(r.seg); const n = +k; if (n >= 100 && n <= 390 && !['251', '252', '253', '254', '170'].includes(k) && !seen.has(k)) { seen.add(k); main.push({ k, desc: r.description, zone: r.zone }); } });
+  main.sort((a, b) => +a.k - +b.k);
+  const val = (k, dir) => { const r = rows.find((x) => key(x.seg) === k && x.direction === dir); return r ? num(r.sched_dth) : 0; };
+  main.forEach((m) => { m.e = val(m.k, 'Eastbound'); m.w = val(m.k, 'Westbound'); });
+  const sen = val('400', 'Eastbound'); const chc = val('170', 'Eastbound');
+  const W = el.clientWidth || 700; const narrow = W < 560; const H = narrow ? 300 : 330;
+  el.style.height = H + 'px';
+  const ml = 16, mr = 16, y0 = H * 0.5; const step = (W - ml - mr) / main.length;
+  const mx = d3.max(main, (m) => Math.max(m.e, m.w)) || 1; const th = d3.scaleSqrt().domain([0, mx]).range([0, narrow ? 40 : 60]);
+  const svg = d3.select(el).selectAll('svg').data([0]).join('svg').attr('role', 'img').attr('aria-label', `REX schematic, segment flows for ${s.day} ${s.cycle}`);
+  svg.selectAll('*').remove();
+  let zstart = 0;
+  main.forEach((m, i) => { if (i === main.length - 1 || main[i + 1].zone !== m.zone) { svg.append('rect').attr('x', ml + zstart * step).attr('y', 18).attr('width', (i - zstart + 1) * step).attr('height', H - 50).style('fill', 'var(--color-fg)').style('opacity', ZFILL[m.zone] || 0.04); if ((i - zstart + 1) * step > 64) svg.append('text').attr('class', 'm').attr('x', ml + zstart * step + 4).attr('y', 32).text(narrow ? m.zone.replace('Z1 ', '') : m.zone); zstart = i + 1; } });
+  svg.append('line').attr('x1', ml).attr('x2', W - mr).attr('y1', y0).attr('y2', y0).style('stroke', 'var(--cds-chart-axis)').style('stroke-width', 2);
+  const tip = d3.select(el).selectAll('.tip').data([0]).join('div').attr('class', 'tip').style('display', 'none');
+  const g = svg.append('g'); let lab = 0;
+  main.forEach((m, i) => {
+    const x = ml + i * step;
+    if (m.e) g.append('rect').attr('x', x + 1).attr('width', step - 2).attr('y', y0 - th(m.e)).attr('height', th(m.e)).style('fill', dash.colors[0]);
+    if (m.w) g.append('rect').attr('x', x + 1).attr('width', step - 2).attr('y', y0).attr('height', th(m.w)).style('fill', dash.colors[1]);
+    g.append('rect').attr('x', x).attr('width', step).attr('y', 18).attr('height', H - 50).style('fill', 'transparent')
+      .on('pointerenter pointermove', (ev) => { const [px, py] = d3.pointer(ev, el); tip.style('display', 'block').style('left', Math.min(px + 12, W - 200) + 'px').style('top', (py + 12) + 'px').text(`Seg ${m.k} ${m.desc}: east ${nf(m.e)}, west ${nf(m.w)}${PINS[m.k] ? '. ' + PINS[m.k] : ''}`); })
+      .on('pointerleave', () => tip.style('display', 'none'));
+    if (NODES[m.k] && (!narrow || ['100', '130', '200', '250', '300', '380', '390'].includes(m.k))) {
+      g.append('circle').attr('cx', x).attr('cy', y0).attr('r', 3.5).style('fill', 'var(--color-fg)');
+      const rowsY = [52, 68, H - 38, H - 22]; const t = g.append('text').attr('x', x + 3).attr('y', rowsY[(lab++) % 4]).attr('text-anchor', 'start').text(NODES[m.k]);
+      const tl = t.node().getComputedTextLength ? t.node().getComputedTextLength() : 0; if (x + 3 + tl > W - mr) t.attr('x', x - 3).attr('text-anchor', 'end');
+    }
+    if (PINS[m.k]) g.append('text').attr('x', x + step / 2).attr('y', y0 - th(Math.max(m.e, 1)) - 6).attr('text-anchor', 'middle').style('fill', 'var(--color-bad)').text('▲');
+  });
+  g.append('text').attr('x', W - mr).attr('y', H - 4).attr('text-anchor', 'end').attr('class', 'm').text(`Clarington end  ·  Seneca lateral in ${sh(sen)}  ·  Cheyenne compression ${sh(chc)}`);
+  const big = main.reduce((a, m) => (m.w > a.w ? m : a), main[0]);
+  if (big && big.w) g.append('text').attr('x', W - mr).attr('y', y0 + th(big.w) + 16).attr('text-anchor', 'end').text(`${sh(big.w)} westbound at seg ${big.k}`);
+});
+
+const PINS = { '140': 'Echo Springs maintenance, 72 MDth/d through 12/4', '240': 'Julesburg maintenance 12/21 to 12/23, 931 MDth/d', '250': 'Bertrand restriction, 1,129 MDth/d until further notice', '380': 'Chandlersville maintenance 12/10 and 12/14 to 16, about 3,055 to 3,086 MDth/d' };
+// Approximate [lon, lat] of each segment's starting point (REX segment descriptions name these places)
+const NODE = {
+  '100': { n: 'Meeker', ll: [-107.91, 40.04], cs: 'approx' }, '110': { n: 'Big Hole', ll: [-108.0, 40.55] }, '120': { n: 'CO/WY line', ll: [-108.0, 41.0], st: 1 },
+  '130': { n: 'Wamsutter', ll: [-107.97, 41.67], cs: 'approx' }, '140': { n: 'Echo Springs', ll: [-107.55, 41.6] }, '150': { n: 'Arlington', ll: [-106.2, 41.6] },
+  '160': { n: 'WY/CO line', ll: [-105.3, 41.0], st: 1 }, '200': { n: 'Cheyenne Hub', ll: [-104.62, 40.93], cs: 'yes' }, '210': { n: 'CO/WY line', ll: [-104.3, 41.0], st: 1 },
+  '220': { n: 'WY/NE line', ll: [-104.05, 41.15], st: 1 }, '230': { n: 'NE/CO line', ll: [-102.6, 41.0], st: 1 }, '240': { n: 'Julesburg', ll: [-102.35, 40.95], cs: 'yes' },
+  '250': { n: 'Bertrand', ll: [-99.63, 40.53], cs: 'yes' }, '260': { n: 'Steele City', ll: [-97.02, 40.03], cs: 'yes' }, '270': { n: 'ANR Brown', ll: [-95.55, 39.85] },
+  '280': { n: 'KS/MO line', ll: [-94.95, 39.65], st: 1 }, '290': { n: 'Turney', ll: [-94.32, 39.63], cs: 'yes' }, '300': { n: 'Mexico (Audrain)', ll: [-91.88, 39.17], cs: 'yes' },
+  '310': { n: 'MO/IL line', ll: [-91.1, 39.45], st: 1 }, '320': { n: 'Blue Mound', ll: [-89.12, 39.7], cs: 'yes' }, '330': { n: 'IL/IN line', ll: [-87.53, 39.62], st: 1 },
+  '340': { n: 'Bainbridge', ll: [-86.81, 39.76], cs: 'yes' }, '350': { n: 'ANR Shelby', ll: [-85.78, 39.52] }, '360': { n: 'IN/OH line', ll: [-84.82, 39.38], st: 1 },
+  '370': { n: 'Hamilton', ll: [-84.52, 39.4], cs: 'yes' }, '380': { n: 'Lebanon', ll: [-84.21, 39.43] }, '390': { n: 'Chandlersville', ll: [-81.83, 39.88], cs: 'yes' },
+  'END': { n: 'Clarington', ll: [-80.87, 39.77] },
+};
+const MAINSEQ = ['100', '110', '120', '130', '140', '150', '160', '200', '210', '220', '230', '240', '250', '260', '270', '280', '290', '300', '310', '320', '330', '340', '350', '360', '370', '380', '390', 'END'];
+// Overthrust lease, west of Wamsutter: [from, to, segment toward Wamsutter, segment away]
+const LEASE_LL = { WAM: [-107.97, 41.67], RS: [-109.2, 41.6], BF: [-109.95, 41.5], OPAL: [-110.33, 41.77], EAK: [-110.55, 41.4], RC: [-110.75, 41.6], WC: [-110.95, 41.3] };
+const LEASE = [['RS', 'WAM', '650', '750'], ['BF', 'RS', '640', '740'], ['OPAL', 'BF', '630', '730'], ['EAK', 'BF', '620', '720'], ['RC', 'EAK', '600', '700'], ['WC', 'EAK', '610', '710']];
+const LEASE_NODE_BY_SEG = { '600': 'RC', '610': 'WC', '620': 'EAK', '630': 'OPAL', '640': 'BF', '650': 'RS', '700': 'EAK', '710': 'EAK', '720': 'BF', '730': 'BF', '740': 'RS', '750': 'WAM' };
+// The hubs you follow, with the REX meters that make them up
+const HUBS = [
+  { id: 'wrh', name: 'White River Hub', ll: [-107.91, 40.04], seg: '100', keys: ['42234-R', '42234D-D'], near: ['42235-R', '42235-D', '43493-R', '43493-D'], role: 'Piceance supply at Meeker, the west end of REX' },
+  { id: 'mou', name: 'Moultrie (NGPL)', ll: [-88.62, 39.63], seg: '320', keys: ['44413-D'], near: ['43537-D', '44414-D'], role: 'NGPL interconnect in Moultrie County, IL, on segment 320' },
+  { id: 'leb', name: 'Lebanon Hub', ll: [-84.21, 39.43], seg: '370', keys: ['44962-R', '44418-D', '44419-D', '44420-D', '44472-D', '44497-D'], near: [], role: 'Hub pool plus Dominion, TETCO, Texas Gas, Vectren and AK Steel at the end of segment 370' },
+  { id: 'tgp', name: 'TGP Guernsey', ll: [-81.45, 39.94], seg: '390', keys: ['44423-D'], near: ['60327-D'], role: 'Tennessee Gas interconnect in Guernsey County, OH, on segment 390' },
+  { id: 'cla', name: 'Clarington Hub', ll: [-80.87, 39.77], seg: '390', keys: ['45222-R', '44424-R', '44490-R', '60059-R', '60060-R', '60062-R', '60065-R', '44425-D'], near: [], role: 'Clarington Hub Pool plus the Monroe County, OH supply meters and TETCO at the east end' },
+];
+// Corridors between the hubs (segment numbers they cross)
+const LINKS = [
+  { a: 'wrh', b: 'mou', segs: ['100', '110', '120', '130', '140', '150', '160', '170', '200', '210', '220', '230', '240', '250', '260', '270', '280', '290', '300', '310', '320'] },
+  { a: 'mou', b: 'leb', segs: ['330', '340', '350', '360', '370'] },
+  { a: 'leb', b: 'tgp', segs: ['380', '390'] },
+  { a: 'tgp', b: 'cla', segs: ['390'], cs: [], note: 'TGP Guernsey sits inside segment 390, so this stretch shares segment 390 numbers.' },
+];
+const segKey = (x) => String(x).replace(/[EW]$/, '');
+function opCapMap() { // operating capacity by segment and direction, from the latest pull that posted it
+  const m = new Map(); if (!ok('segment_flows')) return m;
+  dash.data('segment_flows').data.filter((r) => r.op_cap_dth !== '' && r.op_cap_dth != null).forEach((r) => m.set(segKey(r.seg) + '|' + r.direction, num(r.op_cap_dth)));
+  return m;
+}
+function segVals(sel) { // sched by segment and direction for the selection
+  const m = new Map(); if (!ok('segment_flows')) return m;
+  dash.data('segment_flows').data.filter((r) => r.gas_day === sel.day && r.cycle === sel.cycle).forEach((r) => m.set(segKey(r.seg) + '|' + r.direction, num(r.sched_dth)));
+  return m;
+}
+function ptVals(sel) { const m = new Map(); if (!ok('point_sched')) return m; dash.data('point_sched').data.filter((r) => r.gas_day === sel.day && r.cycle === sel.cycle).forEach((r) => m.set(r.point_key, num(r.sched_dth))); return m; }
+const pct = d3.format('.0%');
+const shortName = (n) => n.replace(/\/REX|REX\/|REX \/ /g, '').replace(/\s+/g, ' ').trim();
+
+dash.draw('sw-r', (el) => { el.style.background = dash.colors[2]; });
+dash.draw('sw-d', (el) => { el.style.background = dash.colors[3]; });
+
+dash.draw('map', (el) => {
+  const s = pick();
+  if (!s || !ok('points', 'point_sched', 'segment_flows')) { el.textContent = ['points', 'point_sched', 'segment_flows'].some((i) => dash.data(i).status === 'error') ? 'Map data failed to load.' : '—'; return; }
+  const sv = segVals(s); const cap = opCapMap(); const pv = ptVals(s); const hasSeg = sv.size > 0;
+  const W = el.clientWidth || 900; const narrow = W < 640; const H = narrow ? 430 : 470;
+  el.style.height = H + 'px';
+  const ml = 14, mr = 14;
+  const x = d3.scaleLinear().domain([-111.0, -88.2, -84.9, -80.7]).range([ml, ml + (W - ml - mr) * 0.5, ml + (W - ml - mr) * 0.66, W - mr]);
+  const y = d3.scaleLinear().domain([38.95, 41.95]).range([H - 92, 92]);
+  const P = (ll) => [x(ll[0]), y(ll[1])];
+  const svg = d3.select(el).selectAll('svg').data([0]).join('svg').attr('role', 'img').attr('aria-label', `REX system map for ${s.day} ${s.cycle}: flows, compressor stations, meters and hubs`);
+  svg.selectAll('*').remove();
+  const tip = d3.select(el).selectAll('.tip').data([0]).join('div').attr('class', 'tip').style('display', 'none');
+  const showTip = (ev, txt) => { const [px, py] = d3.pointer(ev, el); tip.style('display', 'block').style('left', Math.min(px + 12, W - 270) + 'px').style('top', (py + 14) + 'px').text(txt); };
+  const hideTip = () => tip.style('display', 'none');
+  const allSched = []; sv.forEach((v) => allSched.push(v));
+  const th = d3.scaleSqrt().domain([0, d3.max(allSched) || 1]).range([0, narrow ? 9 : 13]);
+  const gL = svg.append('g'); const gF = svg.append('g'); const gM = svg.append('g'); const gN = svg.append('g'); const gT = svg.append('g');
+  const band = (p0, p1, v, side, color) => { // a band offset to one side of the centre line
+    if (!v) return; const w = Math.max(1.5, th(v)); const dx = p1[0] - p0[0], dy = p1[1] - p0[1]; const L = Math.hypot(dx, dy) || 1; const nx = -dy / L, ny = dx / L; const o = side * (w / 2 + 0.5);
+    gF.append('line').attr('x1', p0[0] + nx * o).attr('y1', p0[1] + ny * o).attr('x2', p1[0] + nx * o).attr('y2', p1[1] + ny * o).style('stroke', color).style('stroke-width', w).style('stroke-linecap', 'butt').style('pointer-events', 'none');
+  };
+  // state lines and state names
+  [['CO', -107.2, 39.25], ['WY', -106.6, 41.85], ['NE', -100.6, 41.0], ['KS', -96.3, 39.25], ['MO', -93.0, 38.98], ['IL', -89.8, 39.15], ['IN', -86.2, 39.2], ['OH', -83.0, 39.12]].forEach(([t, lo, la]) => gL.append('text').attr('class', 'st').attr('x', x(lo)).attr('y', y(la)).attr('text-anchor', 'middle').text(t));
+  // lease
+  LEASE.forEach(([a, b, toW, away]) => {
+    const p0 = P(LEASE_LL[a]); const p1 = P(LEASE_LL[b]);
+    gL.append('line').attr('x1', p0[0]).attr('y1', p0[1]).attr('x2', p1[0]).attr('y2', p1[1]).style('stroke', 'var(--cds-chart-axis)').style('stroke-width', 1.5).style('stroke-dasharray', '3 3');
+    const vin = Math.max(sv.get(toW + '|Eastbound') || 0, sv.get(toW + '|Westbound') || 0); const vout = Math.max(sv.get(away + '|Eastbound') || 0, sv.get(away + '|Westbound') || 0);
+    band(p0, p1, vin, -1, dash.colors[0]); band(p0, p1, vout, 1, dash.colors[1]);
+    gL.append('line').attr('x1', p0[0]).attr('y1', p0[1]).attr('x2', p1[0]).attr('y2', p1[1]).style('stroke', 'transparent').style('stroke-width', 14)
+      .on('pointerenter pointermove', (ev) => showTip(ev, `Overthrust lease, segments ${toW}/${away}: toward Wamsutter ${nf(vin)}, away from Wamsutter ${nf(vout)}`)).on('pointerleave', hideTip);
+  });
+  // mainline
+  const hal = [];
+  for (let i = 0; i < MAINSEQ.length - 1; i++) {
+    const k = MAINSEQ[i]; const p0 = P(NODE[k].ll); const p1 = P(NODE[MAINSEQ[i + 1]].ll);
+    const e = sv.get(k + '|Eastbound') || 0; const w = sv.get(k + '|Westbound') || 0; const ce = cap.get(k + '|Eastbound'); const cw = cap.get(k + '|Westbound');
+    const ue = ce ? e / ce : 0; const uw = cw ? w / cw : 0; const u = Math.max(ue, uw);
+    if (u >= 0.9) hal.push([p0, p1, u]);
+    gL.append('line').attr('x1', p0[0]).attr('y1', p0[1]).attr('x2', p1[0]).attr('y2', p1[1]).style('stroke', 'var(--cds-chart-axis)').style('stroke-width', 2);
+    band(p0, p1, e, -1, dash.colors[0]); band(p0, p1, w, 1, dash.colors[1]);
+    const desc = (dash.data('segment_flows').data.find((r) => segKey(r.seg) === k) || {}).description || '';
+    const capTxt = (v, c) => (c ? ` of ${nf(c)} (${pct(v / c)})` : '');
+    gT.append('line').attr('x1', p0[0]).attr('y1', p0[1]).attr('x2', p1[0]).attr('y2', p1[1]).style('stroke', 'transparent').style('stroke-width', 18)
+      .on('pointerenter pointermove', (ev) => showTip(ev, `Segment ${k} ${desc}. East ${nf(e)}${capTxt(e, ce)}. West ${nf(w)}${capTxt(w, cw)}.${PINS[k] ? ' ' + PINS[k] : ''}`)).on('pointerleave', hideTip);
+    if (PINS[k]) gN.append('text').attr('x', (p0[0] + p1[0]) / 2).attr('y', (p0[1] + p1[1]) / 2 - th(Math.max(e, 1)) - 6).attr('text-anchor', 'middle').style('fill', 'var(--color-bad)').style('font-size', '11px').text('▲');
+  }
+  hal.forEach(([p0, p1, u]) => gL.insert('line', ':first-child').attr('x1', p0[0]).attr('y1', p0[1]).attr('x2', p1[0]).attr('y2', p1[1]).style('stroke', 'var(--color-bad)').style('stroke-opacity', u >= 0.95 ? 0.45 : 0.25).style('stroke-width', 2 * th(d3.max(allSched) || 1) + 10).style('stroke-linecap', 'round'));
+  // Seneca lateral and Cheyenne compression
+  const sen = P([-81.55, 39.6]); const senJ = P([-81.3, 39.85]);
+  gL.append('line').attr('x1', sen[0]).attr('y1', sen[1]).attr('x2', senJ[0]).attr('y2', senJ[1]).style('stroke', 'var(--cds-chart-axis)').style('stroke-width', 1.5);
+  band(sen, senJ, Math.max(sv.get('400|Eastbound') || 0, sv.get('400|Westbound') || 0), -1, dash.colors[0]);
+  // meters
+  const pts = dash.data('points').data; const hubKeys = new Set(HUBS.flatMap((h) => h.keys));
+  const bySeg = d3.group(pts.filter((p) => p.is_pool !== 'Y' && !hubKeys.has(p.point_key)), (p) => p.seg);
+  const r = d3.scaleSqrt().domain([0, 1400000]).range([1.6, narrow ? 9 : 12]);
+  const segStartEnd = (sg) => {
+    const k = ['251', '252', '253', '254'].includes(sg) ? '250' : sg === '170' ? '160' : sg === '400' ? null : sg;
+    if (k == null) return [[-81.55, 39.6], [-81.3, 39.85]];
+    if (LEASE_NODE_BY_SEG[k]) { const n = LEASE_LL[LEASE_NODE_BY_SEG[k]]; return [n, n]; }
+    const i = MAINSEQ.indexOf(k); if (i < 0) return null; return [NODE[k].ll, NODE[MAINSEQ[i + 1]].ll];
+  };
+  const meterTip = (p, v) => { const c = num(p.op_cap_12_05_evening); return `${p.name} (${p.loc}), ${p.dir.toLowerCase()}, seg ${p.seg}: scheduled ${nf(v)}${c ? `; latest posted operating capacity ${nf(c)} (${pct(v / c)})` : ''}`; };
+  bySeg.forEach((list, sg) => {
+    const se = segStartEnd(sg); if (!se) return; const a = P(se[0]); const b = P(se[1]);
+    const dx = b[0] - a[0], dy = b[1] - a[1]; const L = Math.hypot(dx, dy) || 1; const nx = L > 1 ? -dy / L : 0, ny = L > 1 ? dx / L : 1;
+    list.forEach((p, i) => {
+      const f = (i + 1) / (list.length + 1); const side = p.dir === 'Receipt' ? -1 : 1; const v = pv.get(p.point_key) || 0; const off = side * (th(d3.max(allSched) || 1) + 7 + (i % 2) * 7);
+      const cx = a[0] + dx * f + nx * off, cy = a[1] + dy * f + ny * off;
+      gM.append('circle').attr('cx', cx).attr('cy', cy).attr('r', r(v)).style('fill', v ? dash.colors[p.dir === 'Receipt' ? 2 : 3] : 'none').style('stroke', dash.colors[p.dir === 'Receipt' ? 2 : 3]).style('stroke-width', v ? 0 : 1).style('opacity', 0.85)
+        .on('pointerenter pointermove', (ev) => showTip(ev, meterTip(p, v))).on('pointerleave', hideTip);
+    });
+  });
+  // compressor stations
+  Object.entries(NODE).forEach(([k, n]) => {
+    const [px, py] = P(n.ll);
+    if (n.st) { gN.append('line').attr('x1', px).attr('x2', px).attr('y1', py - 5).attr('y2', py + 5).style('stroke', 'var(--cds-chart-axis)').style('stroke-width', 1); return; }
+    if (!n.cs) return;
+    gN.append('rect').attr('x', px - 4.5).attr('y', py - 4.5).attr('width', 9).attr('height', 9).style('fill', 'var(--color-panel)').style('stroke', 'var(--color-fg)').style('stroke-width', 1.5)
+      .on('pointerenter pointermove', (ev) => showTip(ev, `${n.n} compressor station${n.cs === 'approx' ? ' (from public REX maps, not named on the EBB; location approximate)' : ''}`)).on('pointerleave', hideTip);
+  });
+  // hubs
+  HUBS.forEach((h) => {
+    const [px, py] = P(h.ll);
+    const rec = d3.sum(h.keys.filter((k) => k.endsWith('-R')), (k) => pv.get(k) || 0); const del = d3.sum(h.keys.filter((k) => k.endsWith('-D')), (k) => pv.get(k) || 0);
+    h._txt = [rec ? `in ${sh(rec)}` : '', del ? `out ${sh(del)}` : ''].filter(Boolean).join(' · ') || 'no flow';
+    gN.append('circle').attr('cx', px).attr('cy', py).attr('r', 8).style('fill', 'none').style('stroke', 'var(--color-fg)').style('stroke-width', 2.5)
+      .on('pointerenter pointermove', (ev) => showTip(ev, `${h.name}: ${h.keys.map((k) => { const p = pts.find((q) => q.point_key === k); return p ? `${shortName(p.name)} ${nf(pv.get(k) || 0)}` : ''; }).filter(Boolean).join('; ')}`)).on('pointerleave', hideTip);
+    gN.append('circle').attr('cx', px).attr('cy', py).attr('r', 3).style('fill', 'var(--color-fg)').style('pointer-events', 'none');
+  });
+  // labels: hubs first, then compressor stations, in rows above and below the map; drop what does not fit
+  const rows = { T: [20, 36, 52, 68], B: [H - 60, H - 44, H - 28, H - 12] }; const used = { T: [[], [], [], []], B: [[], [], [], []] };
+  const estW = (t, bold) => t.length * (bold ? 7.2 : 6.4);
+  const place = (px, py, text, bold, pref) => {
+    const sides = pref === 'B' ? ['B', 'T'] : ['T', 'B'];
+    for (const sd of sides) for (let ri = 0; ri < 4; ri++) {
+      const wdt = estW(text, bold); let x0 = px - wdt / 2; x0 = Math.max(2, Math.min(W - 2 - wdt, x0));
+      if (used[sd][ri].some(([a, b]) => x0 < b + 8 && x0 + wdt > a - 8)) continue;
+      used[sd][ri].push([x0, x0 + wdt]); const ty = rows[sd][ri];
+      gT.append('line').attr('x1', px).attr('y1', py + (sd === 'T' ? -9 : 9)).attr('x2', Math.max(x0, Math.min(x0 + wdt, px))).attr('y2', ty + (sd === 'T' ? 4 : -12)).style('stroke', 'var(--cds-chart-axis)').style('stroke-width', 0.75).style('pointer-events', 'none');
+      gT.append('text').attr('x', x0).attr('y', ty).attr('class', bold ? 'hl' : 'cs').text(text);
+      return true;
+    }
+    return false;
+  };
+  HUBS.forEach((h, i) => { const [px, py] = P(h.ll); place(px, py, `${h.name} ${h._txt}`, true, h.id === 'tgp' ? 'T' : (h.id === 'leb' || h.id === 'wrh' ? 'B' : 'T')); });
+  const csOrder = ['390', '370', '320', '340', '300', '250', '240', '260', '290', '200', '130'];
+  csOrder.forEach((k) => { const n = NODE[k]; const [px, py] = P(n.ll); if (!narrow || ['390', '250', '300', '200'].includes(k)) place(px, py, n.n, false, py > H / 2 ? 'B' : 'T'); });
+  if (!hasSeg) gT.append('text').attr('class', 'm').attr('x', W / 2).attr('y', H / 2 - 30).attr('text-anchor', 'middle').text('Segment flows start 12/1; meters only for this day');
+});
+
+dash.draw('hub-sub', (el) => {
+  const s = pick(); if (!s) { el.textContent = '—'; return; }
+  el.textContent = `${fmtDay(s.day)} ${s.cycle}. Each hub shows its REX meters. Each link shows the tightest segment in each direction, measured against latest posted operating capacity from the most recent pull.`;
+});
+dash.draw('hubs', (el) => {
+  el.replaceChildren(); const s = pick(); if (!s || !ok('points', 'point_sched', 'segment_flows')) { el.textContent = '—'; return; }
+  const pv = ptVals(s); const sv = segVals(s); const cap = opCapMap(); const pts = new Map(dash.data('points').data.map((p) => [p.point_key, p]));
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const hubCard = (h) => {
+    const c = mk('div', 'hc'); c.append(mk('div', 'hn', h.name), mk('div', 'hr', `${h.role}.`));
+    const t = mk('table'); const tb = mk('tbody');
+    [...h.keys, ...h.near].forEach((k, i) => { const p = pts.get(k); if (!p) return; const v = pv.get(k) || 0; const cp = num(p.op_cap_12_05_evening);
+      const tr = mk('tr', i >= h.keys.length ? 'near' : ''); tr.append(mk('td', '', `${shortName(p.name)}${p.is_pool === 'Y' ? ' (pool)' : ''} ${p.dir === 'Receipt' ? 'in' : 'out'}`), mk('td', 'n', nf(v)), mk('td', 'n', cp && v ? pct(v / cp) : ''));
+      tr.title = `${p.name} (${p.loc}), seg ${p.seg}${cp ? `, latest posted operating capacity ${nf(cp)}` : ''}${i >= h.keys.length ? '. Nearby, not part of the hub.' : ''}`; tb.append(tr); });
+    t.append(tb); c.append(t); return c;
+  };
+  const linkCard = (L) => {
+    const c = mk('div', 'lc'); const segs = L.segs;
+    const cs = L.cs || segs.map((k) => NODE[k]).filter((n) => n && n.cs).map((n) => n.n);
+    c.append(mk('div', 'ln', segs.length > 1 ? `Segments ${segs[0]} to ${segs[segs.length - 1]}` : `Segment ${segs[0]}`));
+    if (cs.length) c.append(mk('div', 'hr', `Compressors: ${cs.join(', ')}`));
+    ['Eastbound', 'Westbound'].forEach((dir) => {
+      let best = null; segs.forEach((k) => { const v = sv.get(k + '|' + dir); const cp = cap.get(k + '|' + dir); if (v == null || !cp) return; const u = v / cp; if (!best || u > best.u) best = { k, v, cp, u }; });
+      const row = mk('div', 'lr'); const arrow = dir === 'Eastbound' ? '→ East' : '← West';
+      const flow = d3.sum(segs, (k) => sv.get(k + '|' + dir) || 0);
+      if (!best) { row.textContent = `${arrow}: no segment flows for this day`; }
+      else if (!flow) { row.textContent = `${arrow}: nothing scheduled this way`; row.className = 'lr m'; }
+      else { row.append(mk('span', '', `${arrow}: tightest seg ${best.k}, ${sh(best.v)} of ${sh(best.cp)} `)); row.append(mk('b', best.u >= 0.95 ? 'neg' : best.u >= 0.85 ? 'warn' : '', pct(best.u))); const bar = mk('div', 'bar'); const i = mk('i'); i.style.width = Math.min(100, best.u * 100) + '%'; i.style.background = best.u >= 0.95 ? 'var(--color-bad)' : dash.colors[dir === 'Eastbound' ? 0 : 1]; bar.append(i); row.append(bar); }
+      c.append(row);
+    });
+    const pins = segs.filter((k) => PINS[k]).map((k) => PINS[k]); if (pins.length) pins.forEach((p) => c.append(mk('div', 'pin', '▲ ' + p)));
+    if (L.note) c.append(mk('div', 'hr', L.note));
+    return c;
+  };
+  HUBS.forEach((h, i) => { el.append(hubCard(h)); const L = LINKS.find((l) => l.a === h.id); if (L) el.append(linkCard(L)); });
+});
+
+// Overlay on the official REX map: geometry in the map's own pixel space (60 dpi render), traced from the map's pipeline line
+const OVL_IMG = '/_blob/c742bad680f1fb7fd4e75e1d529ab571';
+const OVL_VB = [0, 260, 2480, 500];
+const OVL_SEG = {"100":[287,538,291,525,295,513,301,503,306,462],"110":[306,462,307,451,310,441],"120":[310,441,308,428,315,408],"130":[315,408,337,405],"140":[337,405,349,405,362,405,375,406,388,407,399,406,413,403,428,407,439,411],"150":[439,411,457,421,466,428,481,435,495,444],"160":[495,444,507,451,519,454,531,459,543,464],"200":[543,464,550,466,567,466,580,466,605,466],"210":[605,466,620,464,648,464],"220":[648,464,661,464,672,465,689,466,692,466,710,466,722,466,734,470,745,471,759,472],"230":[759,472,776,472,781,472],"240":[781,472,793,473,805,473,818,475,833,476,843,477,944,496,956,500,961,502,980,508],"250":[980,508,991,510,1005,513,1017,515,1030,516,1041,518,1055,520,1066,522,1079,524,1093,526,1106,528,1118,530,1131,532,1143,534,1156,536,1169,534],"260":[1169,534,1186,541,1193,542,1205,544,1217,546,1228,548,1241,551,1253,553,1265,555,1279,557,1290,559],"270":[1290,559,1302,561,1316,564,1325,565,1343,568],"280":[1343,568,1356,569,1369,571,1388,573,1395,574],"290":[1395,574,1413,578,1420,578,1432,580,1445,581,1457,583,1470,584,1483,586,1495,590,1507,591,1520,593,1532,596,1545,598,1557,600,1570,603],"300":[1570,603,1587,599,1596,596,1614,590,1622,590],"310":[1622,590,1631,585,1647,585,1658,582,1670,580,1679,578,1697,577,1710,576,1723,574,1735,572,1748,570,1761,568],"320":[1761,568,1786,565,1800,562,1817,560,1833,560,1840,560,1855,560,1866,560,1880,560],"330":[1880,560,1893,560,1908,560,1920,558,1934,560],"340":[1934,560,1946,560,1955,561,1975,563,1988,569,1993,570,2002,577,2016,581,2047,583,2053,584,2070,586,2083,587],"350":[2083,587,2095,588,2107,589,2120,591],"360":[2120,591,2127,591,2133,590],"370":[2133,590,2142,586,2152,585],"380":[2152,585,2178,581,2189,578,2202,578,2214,576,2233,574,2239,572,2252,571,2264,569,2289,563,2307,562,2314,561,2327,560,2340,559],"390":[2340,559,2358,551,2363,551,2375,549,2388,547,2394,547,2412,549,2426,547]};
+const OVL_HUB = {"wrh":[287,538],"mou":[1833,560],"leb":[2152,585],"tgp":[2375,549],"cla":[2426,547]};
+const OVL_BOX = { wrh: [150, 676], mou: [1560, 676], leb: [1795, 676], tgp: [2030, 676], cla: [2262, 676] };
+const OVL_ZONE = [
+  { name: 'Zone 1 (Meeker, Wamsutter)', zones: ['Z1 Meeker', 'Z1 Wamsutter'], at: [330, 268] },
+  { name: 'Cheyenne Hub', zones: ['Cheyenne Hub'], at: [690, 268] },
+  { name: 'Zone 2', zones: ['Zone 2'], at: [1050, 300] },
+  { name: 'Zone 3 and Seneca', zones: ['Zone 3', 'Seneca Lateral'], at: [1410, 300] },
+];
+const utilColor = (u, f) => (!f ? '#8a8a8a' : u >= 0.95 ? '#d7263d' : u >= 0.85 ? '#f0a500' : '#2e8b57');
+dash.draw('ovl-sub', (el) => {
+  const s = pick(); if (!s) { el.textContent = '—'; return; }
+  el.textContent = `${fmtDay(s.day)} ${s.cycle}. Each segment is coloured by how full it is in its main direction of flow, against the latest posted operating capacity. Boxes show the zone balance and the hubs you follow.`;
+});
+dash.draw('ovl', (el) => {
+  const s = pick();
+  if (!s || !ok('points', 'point_sched', 'segment_flows', 'zone_balance')) { el.textContent = '—'; return; }
+  const sv = segVals(s); const cap = opCapMap(); const pv = ptVals(s); const pts = dash.data('points').data;
+  let img = el.querySelector('img');
+  if (!img) { img = document.createElement('img'); img.src = OVL_IMG; img.alt = 'Rockies Express Pipeline FERC system map'; el.append(img); }
+  const W = el.clientWidth || 1200;
+  const svg = d3.select(el).selectAll('svg').data([0]).join('svg').attr('viewBox', OVL_VB.join(' ')).attr('preserveAspectRatio', 'xMidYMid meet').attr('role', 'img').attr('aria-label', `REX balance overlay for ${s.day} ${s.cycle}`);
+  svg.selectAll('*').remove();
+  const tip = d3.select(el).selectAll('.tip').data([0]).join('div').attr('class', 'tip').style('display', 'none');
+  const showTip = (ev, txt) => { const [px, py] = d3.pointer(ev, el); tip.style('display', 'block').style('left', Math.min(px + 12, W - 270) + 'px').style('top', (py + 14) + 'px').text(txt); };
+  const hideTip = () => tip.style('display', 'none');
+  const flows = Object.keys(OVL_SEG).map((k) => Math.max(sv.get(k + '|Eastbound') || 0, sv.get(k + '|Westbound') || 0));
+  const wd = d3.scaleSqrt().domain([0, d3.max(flows) || 1]).range([4, 20]);
+  const gC = svg.append('g'); const gB = svg.append('g'); const gA = svg.append('g'); const gT = svg.append('g');
+  const line = d3.line();
+  Object.entries(OVL_SEG).forEach(([k, flat]) => {
+    const p = []; for (let i = 0; i < flat.length; i += 2) p.push([flat[i], flat[i + 1]]);
+    const e = sv.get(k + '|Eastbound') || 0; const w = sv.get(k + '|Westbound') || 0; const west = w > e; const f = Math.max(e, w);
+    const c = cap.get(k + (west ? '|Westbound' : '|Eastbound')); const u = c ? f / c : 0; const col = utilColor(u, f); const sw = f ? wd(f) : 3;
+    const desc = (dash.data('segment_flows').data.find((r) => segKey(r.seg) === k) || {}).description || '';
+    gC.append('path').attr('d', line(p)).style('fill', 'none').style('stroke', '#fff').style('stroke-width', sw + 5).style('stroke-linejoin', 'round').style('opacity', 0.9);
+    gB.append('path').attr('d', line(p)).style('fill', 'none').style('stroke', col).style('stroke-width', sw).style('stroke-linejoin', 'round').style('stroke-dasharray', f ? null : '8 6')
+      .on('pointerenter pointermove', (ev) => showTip(ev, `Segment ${k} ${desc}. East ${nf(e)}${cap.get(k + '|Eastbound') ? ' of ' + nf(cap.get(k + '|Eastbound')) : ''}. West ${nf(w)}${cap.get(k + '|Westbound') ? ' of ' + nf(cap.get(k + '|Westbound')) : ''}.${c && f ? ' ' + pct(u) + ' full ' + (west ? 'westbound' : 'eastbound') + '.' : ''}${PINS[k] ? ' ' + PINS[k] : ''}`)).on('pointerleave', hideTip);
+    if (f && p.length >= 2) { // direction arrow at the middle of the segment
+      const m = Math.floor((p.length - 1) / 2); const a0 = p[m], a1 = p[m + 1]; const mx = (a0[0] + a1[0]) / 2, my = (a0[1] + a1[1]) / 2;
+      let ang = Math.atan2(a1[1] - a0[1], a1[0] - a0[0]) * 180 / Math.PI; if (west) ang += 180;
+      gA.append('path').attr('d', 'M-7,-7 L7,0 L-7,7 Z').attr('transform', `translate(${mx},${my}) rotate(${ang})`).style('fill', '#fff').style('stroke', '#222').style('stroke-width', 1.2).style('pointer-events', 'none');
+    }
+  });
+  // hub callouts
+  const box = (x, y, w, h, lines, titleBold) => {
+    const g = gT.append('g');
+    g.append('rect').attr('x', x).attr('y', y).attr('width', w).attr('height', h).attr('rx', 6).style('fill', 'rgba(255,255,255,0.94)').style('stroke', '#222').style('stroke-width', 1.5);
+    lines.forEach((t, i) => g.append('text').attr('x', x + 9).attr('y', y + 24 + i * 22).attr('class', i === 0 && titleBold ? 'ot' : 'ol').text(t));
+    return g;
+  };
+  HUBS.forEach((h) => {
+    const [hx, hy] = OVL_HUB[h.id]; const [bx, by] = OVL_BOX[h.id]; const bw = 214;
+    const rec = d3.sum(h.keys.filter((k) => k.endsWith('-R')), (k) => pv.get(k) || 0); const del = d3.sum(h.keys.filter((k) => k.endsWith('-D')), (k) => pv.get(k) || 0);
+    gT.append('line').attr('x1', hx).attr('y1', hy).attr('x2', Math.max(bx + 10, Math.min(bx + bw - 10, hx))).attr('y2', by).style('stroke', '#222').style('stroke-width', 1.5);
+    gT.append('circle').attr('cx', hx).attr('cy', hy).attr('r', 9).style('fill', 'none').style('stroke', '#222').style('stroke-width', 3);
+    const lines = [h.name, rec ? `In ${nf(rec)}` : null, del ? `Out ${nf(del)}` : null].filter(Boolean); if (lines.length === 1) lines.push('No flow this cycle');
+    box(bx, by, bw, 14 + lines.length * 22, lines, true)
+      .on('pointerenter pointermove', (ev) => showTip(ev, `${h.name}: ${h.keys.map((k) => { const p = pts.find((q) => q.point_key === k); return p ? `${shortName(p.name)} ${nf(pv.get(k) || 0)}` : ''; }).filter(Boolean).join('; ')}`)).on('pointerleave', hideTip);
+  });
+  // zone balance boxes
+  const zr = zrows(s);
+  OVL_ZONE.forEach((z) => {
+    const rows = zr.filter((r) => z.zones.includes(r.zone)); const rc = d3.sum(rows, (r) => num(r.receipts_dth)); const dl = d3.sum(rows, (r) => num(r.deliveries_dth)); const net = rc - dl;
+    box(z.at[0], z.at[1], 300, 80, [z.name, `In ${sh(rc)}  ·  Out ${sh(dl)}`, `Net ${net >= 0 ? '+' : '−'}${sh(Math.abs(net))} ${net >= 0 ? 'pushed out' : 'pulled in'}`], true);
+  });
+});
+
+dash.draw('zbal', (tb) => {
+  const s = pick(); tb.replaceChildren(); if (!s || !ok('zone_balance')) return;
+  const rows = zrows(s).sort((a, b) => num(a.zone_order) - num(b.zone_order)); const mx = d3.max(rows, (r) => Math.abs(num(r.net_dth))) || 1;
+  rows.forEach((r) => { const tr = document.createElement('tr'); const n = num(r.net_dth);
+    [[r.zone, ''], [nf(num(r.receipts_dth)), 'n'], [nf(num(r.deliveries_dth)), 'n'], [(n > 0 ? '+' : '') + nf(n), 'n ' + (n >= 0 ? 'pos' : 'neg')]].forEach(([t, c]) => { const td = document.createElement('td'); td.textContent = t; td.className = c; tr.append(td); });
+    tb.append(tr); });
+  const t = totals(s); const tr = document.createElement('tr');
+  [['Mainline total', ''], [nf(t.r), 'n'], [nf(t.d), 'n'], [(t.r - t.d > 0 ? '+' : '') + nf(t.r - t.d), 'n']].forEach(([x, c]) => { const td = document.createElement('td'); td.textContent = x; td.className = c; td.style.fontWeight = '600'; tr.append(td); });
+  tb.append(tr);
+});
+dash.draw('zbal-note', (el) => { const s = pick(); if (!s || !ok('zone_balance')) { el.textContent = '—'; return; } const t = totals(s); el.textContent = `Unbalanced by ${nf(t.r - t.d)} Dth (fuel, park and loan, and Overthrust handoff; see the notes at the foot). Overthrust Lease is excluded from the total.`; });
+
+dash.draw('cyc', (el) => {
+  const s = pick(); if (!s || !ok('zone_balance')) { el.textContent = '—'; return; }
+  const pts = []; for (const d of days()) for (const c of cyclesFor(d)) pts.push({ d, c, v: totals({ day: d, cycle: c }).d });
+  const W = el.clientWidth || 500, H = 220; el.style.height = H + 'px'; const m = { l: 48, r: 10, t: 12, b: 26 };
+  const x = d3.scalePoint().domain(pts.map((p, i) => i)).range([m.l, W - m.r]); const ext = d3.extent(pts, (p) => p.v);
+  const y = d3.scaleLinear().domain([ext[0] * 0.98, ext[1] * 1.01]).nice().range([H - m.b, m.t]);
+  const svg = d3.select(el).selectAll('svg').data([0]).join('svg').attr('role', 'img').attr('aria-label', 'Mainline deliveries for each cycle this week'); svg.selectAll('*').remove();
+  y.ticks(4).forEach((t) => { svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(t)).attr('y2', y(t)).style('stroke', 'var(--cds-chart-grid)'); svg.append('text').attr('class', 'm').attr('x', m.l - 4).attr('y', y(t) + 4).attr('text-anchor', 'end').text(sh(t)); });
+  svg.append('path').attr('d', d3.line().x((p, i) => x(i)).y((p) => y(p.v))(pts)).style('fill', 'none').style('stroke', dash.colors[0]).style('stroke-width', 1.5);
+  const tip = d3.select(el).selectAll('.tip').data([0]).join('div').attr('class', 'tip').style('display', 'none');
+  pts.forEach((p, i) => { const on = p.d === s.day && p.c === s.cycle;
+    svg.append('circle').attr('cx', x(i)).attr('cy', y(p.v)).attr('r', on ? 6 : 3).style('fill', on ? 'var(--color-panel)' : dash.colors[0]).style('stroke', dash.colors[0]).style('stroke-width', on ? 2.5 : 0)
+      .on('pointerenter', (ev) => { const [px, py] = d3.pointer(ev, el); tip.style('display', 'block').style('left', Math.min(px + 10, W - 170) + 'px').style('top', (py - 30) + 'px').text(`${fmtDay(p.d)} ${p.c}: ${nf(p.v)}`); })
+      .on('pointerleave', () => tip.style('display', 'none'));
+    if (p.c === 'Timely') svg.append('text').attr('class', 'm').attr('x', x(i)).attr('y', H - 8).attr('text-anchor', 'start').text(W < 420 && i % 2 ? '' : fmtDay(p.d)); });
+});
+
+function meters(tb, dir) {
+  const s = pick(); tb.replaceChildren(); if (!s || !ok('point_sched', 'points')) return;
+  const cap = new Map(dash.data('points').data.map((p) => [p.point_key, p]));
+  const cur = dash.data('point_sched').data.filter((r) => r.gas_day === s.day && r.cycle === s.cycle && r.dir === dir && cap.get(r.point_key)?.is_pool !== 'Y');
+  const p = prevSel(s); const prev = new Map(p ? dash.data('point_sched').data.filter((r) => r.gas_day === p.day && r.cycle === p.cycle && r.dir === dir).map((r) => [r.point_key, num(r.sched_dth)]) : []);
+  cur.sort((a, b) => num(b.sched_dth) - num(a.sched_dth)).slice(0, 15).forEach((r) => {
+    const v = num(r.sched_dth); const c = num(cap.get(r.point_key)?.op_cap_12_05_evening); const u = c ? v / c : null; const d = p ? v - (prev.get(r.point_key) || 0) : null;
+    const tr = document.createElement('tr');
+    const a = document.createElement('td'); a.textContent = `${r.name} (${r.loc})`; tr.append(a);
+    const z = document.createElement('td'); z.textContent = r.zone; tr.append(z);
+    const b = document.createElement('td'); b.className = 'n'; b.textContent = nf(v); tr.append(b);
+    const e = document.createElement('td'); e.className = 'n ' + (d > 0 ? 'pos' : d < 0 ? 'neg' : ''); e.textContent = d == null ? '' : (d > 0 ? '+' : '') + nf(d); tr.append(e);
+    const f = document.createElement('td'); const bar = document.createElement('div'); bar.className = 'bar'; const i = document.createElement('i'); i.style.width = Math.min(100, (u || 0) * 100) + '%'; i.style.background = u >= 0.95 ? 'var(--cds-chart-status-critical)' : dash.colors[dir === 'Receipt' ? 0 : 1]; bar.append(i); f.append(bar); f.title = u == null ? 'No capacity posted' : d3.format('.0%')(u) + ' of ' + nf(c); tr.append(f);
+    tb.append(tr);
+  });
+}
+dash.draw('mrec', (tb) => meters(tb, 'Receipt'));
+dash.draw('mdel', (tb) => meters(tb, 'Delivery'));
+
+dash.draw('cons', (tb) => {
+  tb.replaceChildren(); if (!ok('segment_flows')) return;
+  const withCap = dash.data('segment_flows').data.filter((r) => r.op_cap_dth !== '' && r.op_cap_dth != null);
+  const capDay = withCap.map((r) => r.gas_day).sort().pop();
+  const r5 = withCap.filter((r) => r.gas_day === capDay);
+  const lastC = CY.filter((c) => r5.some((r) => r.cycle === c)).pop();
+  r5.filter((r) => r.cycle === lastC && num(r.op_cap_dth) > 0 && +r.seg.replace(/\D/g, '') < 600).map((r) => ({ ...r, u: num(r.sched_dth) / num(r.op_cap_dth) })).filter((r) => r.u >= 0.85).sort((a, b) => b.u - a.u).forEach((r) => {
+    const tr = document.createElement('tr');
+    [[`${r.seg} ${r.description}`, ''], [r.direction, ''], [nf(num(r.sched_dth)), 'n'], [nf(num(r.op_cap_dth)), 'n'], [d3.format('.0%')(r.u), 'n ' + (r.u >= 0.98 ? 'neg' : '')]].forEach(([t, c]) => { const td = document.createElement('td'); td.textContent = t; td.className = c; tr.append(td); });
+    tb.append(tr);
+  });
+  if (!tb.children.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 5; td.textContent = 'No segment above 85% of operating capacity.'; tr.append(td); tb.append(tr); }
+});
+dash.draw('ntc', (tb) => {
+  tb.replaceChildren(); if (!ok('notices')) return;
+  dash.data('notices').data.slice(0, 14).forEach((r) => { const tr = document.createElement('tr');
+    const a = document.createElement('td'); a.textContent = r.posted.split(' ')[0]; a.style.whiteSpace = 'nowrap'; tr.append(a);
+    const b = document.createElement('td'); b.textContent = `${r.category}, ${r.subtype.toLowerCase()}`; tr.append(b);
+    const c = document.createElement('td'); c.textContent = `#${r.notice_id} ${r.subject}`; if (r.impact) { const im = document.createElement('div'); im.className = 'pin'; im.textContent = r.impact; c.append(im); } tr.append(c);
+    tb.append(tr); });
+});
+dash.draw('tl', (tb) => {
+  tb.replaceChildren(); if (!ok('cycles')) return;
+  dash.data('cycles').data.forEach((r) => { const tr = document.createElement('tr'); [r.cycle, r.nom_deadline_cct, r.confirm_cct, r.flow_start_cct, r.bump_rights, r.ebb_posted_gasday_12_04_cct].forEach((t) => { const td = document.createElement('td'); td.textContent = t; tr.append(td); }); tb.append(tr); });
+});
+
+// 90-day history: daily final-cycle flow (MDth/d) per compressor segment and key meter
+const HIST_METERS = ['P:42234|R', 'P:44413|D', 'P:44420|D', 'P:44472|D', 'P:44497|D', 'P:44419|D', 'P:44418|D', 'P:44423|D', 'P:44425|D', 'P:45222|R', 'P:44962|R'];
+const HIST_NOTE = { 'P:42234|R': 'White River Hub', 'P:44413|D': 'Moultrie', 'P:44420|D': 'Lebanon Hub', 'P:44472|D': 'Lebanon Hub', 'P:44497|D': 'Lebanon Hub', 'P:44419|D': 'Lebanon Hub', 'P:44418|D': 'Lebanon Hub', 'P:44423|D': 'TGP Guernsey', 'P:44425|D': 'Clarington Hub', 'P:45222|R': 'Clarington Hub', 'P:44962|R': 'Lebanon Hub' };
+const nf1 = d3.format(',.0f');
+function histRows() { return ok('history') ? dash.data('history').data : []; }
+function histDays() { return [...new Set(histRows().map((r) => r.gas_day))].sort(); }
+function histDay() { const ds = histDays(); const s = pick(); return s && ds.includes(s.day) ? s.day : ds[ds.length - 1]; }
+dash.draw('hist-sub', (el) => {
+  const ds = histDays(); if (!ds.length) { el.textContent = dash.data('history').status === 'error' ? 'History failed to load.' : '—'; return; }
+  const d = histDay();
+  el.textContent = `Thousand Dth per day (MDth/d), using the last cycle posted for each gas day, ${fmtDay(ds[0])} to ${fmtDay(ds[ds.length - 1])}. Tallgrass keeps only about 90 days online, so this is the recent normal, not a five-year December average. It grows every cycle from here, so next December can be compared with this one. Selected day ${fmtDay(d)}${d === ds[ds.length - 1] ? ' (today, cycles still posting)' : ''}. Segments are named by the compressor stations they run between.`;
+});
+dash.draw('hist', (tb) => {
+  tb.replaceChildren(); const rows = histRows(); if (!rows.length) return;
+  const sel = histDay(); const ds = histDays();
+  const x0 = new Date(ds[0]), x1 = new Date(ds[ds.length - 1]);
+  const by = d3.group(rows, (r) => r.item);
+  const segNum = (k) => +k.split(':')[1].replace(/\D/g, '');
+  const keys = [...by.keys()].filter((k) => d3.max(by.get(k), (r) => num(r.sched_mdth)) >= 5);
+  const groups = [
+    ['Westbound, Clarington to the west (Zone 3, then Overthrust lease)', keys.filter((k) => k.startsWith('W:')).sort((a, b) => (segNum(a) >= 600) - (segNum(b) >= 600) || segNum(b) - segNum(a)), 1],
+    ['Eastbound, Meeker to the east (Zone 1 and Zone 2)', keys.filter((k) => k.startsWith('E:')).sort((a, b) => segNum(a) - segNum(b)), 0],
+    ['Key meters at your hubs', HIST_METERS.filter((k) => keys.includes(k)), null],
+  ];
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const SW = 300, SH = 38;
+  groups.forEach(([title, list, ci]) => {
+    if (!list.length) return;
+    const g = mk('tr', 'grp'); const td = mk('td', '', title); td.colSpan = 6; g.append(td); tb.append(g);
+    list.forEach((k) => {
+      const rs = by.get(k).slice().sort((a, b) => (a.gas_day < b.gas_day ? -1 : 1));
+      const vals = rs.map((r) => num(r.sched_mdth)).sort(d3.ascending);
+      const med = d3.quantileSorted(vals, 0.5), q1 = d3.quantileSorted(vals, 0.25), q3 = d3.quantileSorted(vals, 0.75);
+      const capR = rs.filter((r) => r.op_cap_mdth !== '' && r.op_cap_mdth != null); const cap = capR.length ? num(capR[capR.length - 1].op_cap_mdth) : null;
+      const hot = capR.filter((r) => num(r.op_cap_mdth) > 0 && num(r.sched_mdth) / num(r.op_cap_mdth) >= 0.95).length;
+      const cur = rs.find((r) => r.gas_day === sel); const v = cur ? num(cur.sched_mdth) : null;
+      const color = ci != null ? dash.colors[ci] : dash.colors[rs[0].direction === 'Receipt' ? 2 : 3];
+      const tr = mk('tr');
+      const name = mk('td'); const lab = rs[0].label; name.append(mk('div', '', k.startsWith('P:') ? `${lab} (${k.slice(2, -2)})` : lab.replace(/^(\d+\w?) /, 'Seg $1: ')));
+      if (k.startsWith('P:')) name.append(mk('div', 'sub', `${HIST_NOTE[k] || ''} · ${rs[0].direction.toLowerCase()}`));
+      tr.append(name);
+      const sp = mk('td');
+      const svg = d3.select(sp).append('svg').attr('width', SW).attr('height', SH).attr('role', 'img').attr('aria-label', `${lab}: daily flow since ${fmtDay(ds[0])}`);
+      const x = d3.scaleTime().domain([x0, x1]).range([2, SW - 6]);
+      const top = Math.max(d3.max(vals) || 1, cap || 0) * 1.05;
+      const y = d3.scaleLinear().domain([0, top]).range([SH - 3, 3]);
+      svg.append('rect').attr('x', 2).attr('width', SW - 8).attr('y', y(q3)).attr('height', Math.max(1, y(q1) - y(q3))).style('fill', 'var(--cds-chart-muted)');
+      svg.append('line').attr('x1', 2).attr('x2', SW - 6).attr('y1', y(med)).attr('y2', y(med)).style('stroke', 'var(--color-fg)').style('stroke-width', 1).style('opacity', 0.6);
+      if (cap) svg.append('line').attr('x1', 2).attr('x2', SW - 6).attr('y1', y(cap)).attr('y2', y(cap)).style('stroke', 'var(--color-bad)').style('stroke-dasharray', '3 2').style('stroke-width', 1);
+      svg.append('path').attr('d', d3.line().x((r) => x(new Date(r.gas_day))).y((r) => y(num(r.sched_mdth)))(rs)).style('fill', 'none').style('stroke', color).style('stroke-width', 1.5);
+      if (cur) svg.append('circle').attr('cx', x(new Date(sel))).attr('cy', y(v)).attr('r', 3.5).style('fill', 'var(--color-fg)').style('stroke', 'var(--color-panel)').style('stroke-width', 1.5);
+      svg.append('title').text(`${lab}. Median ${nf1(med)}, normal range ${nf1(q1)} to ${nf1(q3)}, lowest ${nf1(vals[0])}, highest ${nf1(vals[vals.length - 1])} MDth/d${cap ? `; latest operating capacity ${nf1(cap)}` : ''}.`);
+      tr.append(sp);
+      const rank = v == null ? null : vals.filter((t) => t <= v).length / vals.length;
+      const vc = mk('td', 'n ' + (v == null ? '' : v > q3 ? 'hi' : v < q1 ? 'lo' : ''), v == null ? '—' : nf1(v));
+      if (v != null) vc.title = v > q3 ? `Above the normal range (higher than ${d3.format('.0%')(rank)} of days)` : v < q1 ? `Below the normal range (lower than ${d3.format('.0%')(1 - rank)} of days)` : 'Inside the normal range';
+      if (v != null && (v > q3 || v < q1)) vc.append(mk('div', 'sub', v > q3 ? 'above normal' : 'below normal'));
+      tr.append(vc, mk('td', 'n', nf1(med)), mk('td', 'n', `${nf1(q1)} to ${nf1(q3)}`), mk('td', 'n', cap ? `${hot} of ${capR.length}` : ''));
+      tb.append(tr);
+    });
+  });
+});
+}
+</script>

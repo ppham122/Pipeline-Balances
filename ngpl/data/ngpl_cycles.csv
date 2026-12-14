@@ -1,0 +1,6 @@
+cycle,cycle_order,nom_deadline_cct,confirm_cct,flow_start_cct,bump_rights,ngpl_posted_gasday_12_06_cct
+Timely,1,1:00 PM day before,4:30 PM day before,9:00 AM gas day,Can bump IT,12/05/2026 4:45 PM
+Evening,2,6:00 PM day before,8:30 PM day before,9:00 AM gas day,Can bump IT,12/05/2026 8:45 PM
+ID1,3,10:00 AM gas day,12:30 PM gas day,2:00 PM gas day,Can bump IT,12/06/2026 12:45 PM
+ID2,4,2:30 PM gas day,5:00 PM gas day,6:00 PM gas day,Can bump IT,12/05/2026 5:15 PM (12/5 gas day)
+ID3,5,7:00 PM gas day,9:30 PM gas day,10:00 PM gas day,No bumping,12/05/2026 9:46 PM (12/5 gas day)

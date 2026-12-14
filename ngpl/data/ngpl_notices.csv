@@ -1,0 +1,11 @@
+notice_id,category,type,posted,effective,end,subject,impact
+47426,Critical,Pipeline Conditions,12/05/2026 2:53 PM,12/05/2026 2:53 PM,12/06/2026 9:00 AM,CURRENT PIPELINE CONDITIONS,"Gas day 12/6: Seg 7 (CS 167 Indian Basin lat) 0% MDQ; Seg 9 NB 80% MDQ, SB primary only; Seg 11 NB primary only (CS 103/104/106); GC segs 20,22,23,24,25 at capacity; storage inj/wd capped at IQ/WQ"
+47425,Critical,Pipeline Conditions,12/04/2026 2:43 PM,12/04/2026 2:43 PM,12/05/2026 9:00 AM,CURRENT PIPELINE CONDITIONS,
+47420,Critical,Force Majeure,12/04/2026 8:00 AM,12/04/2026 8:00 AM,12/31/2026 9:00 AM,FORCE MAJEURE - COMP STA 168,"CS 168 (Bailey Co TX, seg 8) unit outage on top of CS 167 FM: firm through CS 167 scheduled to at least 80% MDQ from 12/4 ID1, AOR/ITS and out-of-path secondary not available; Permian pool 25077 is south of the constraint"
+47418,Critical,Maintenance,12/03/2026 9:50 AM,12/03/2026 9:50 AM,12/10/2026 9:00 AM,OUTAGE IMPACT REPORT 12-03-26,
+47414,Critical,Force Majeure,12/02/2026 10:18 AM,12/02/2026 10:18 AM,12/03/2026 9:00 AM,FORCE MAJEURE - COMP STA 167,"CS 167 force majeure (Permian, seg 9 into seg 8)"
+47408,Critical,Capacity Constraint,12/01/2026 7:50 AM,12/01/2026 7:50 AM,12/02/2026 9:00 AM,SEG 9 -PERMIAN POINTS - PRIMARY ONLY,
+47402,Critical,Capacity Constraint,11/30/2026 3:32 PM,11/30/2026 3:32 PM,12/01/2026 9:00 AM,SEG 17 WB - CS 394- PRIM ONLY - LIFT,
+47394,Critical,Maintenance,11/25/2026 11:13 AM,11/25/2026 11:13 AM,11/26/2026 9:00 AM,OUTAGE IMPACT REPORT 11-25-26,
+47375,Critical,Force Majeure,11/18/2026 12:31 PM,11/18/2026 12:31 PM,11/30/2026 9:00 AM,FORCE MAJEURE-AM#2-PT IMPACT - LIFTED,
+47351,Critical,Operational Alert,11/05/2026 11:01 AM,11/05/2026 11:01 AM,11/06/2026 9:00 AM,SEG 13 - AM #2 ML - PIPE INTEG,
