@@ -15,7 +15,7 @@ pts=m['points']
 def ispool(name): return 'POOL' in name.upper()
 def iso(d):
     mo,da,y=d.split('/'); return f"{y}-{int(mo):02d}-{int(da):02d}"
-LATEST=sorted(m['lastCap'],key=lambda d:tuple(int(x) for x in d.split('/'))[::-1])[-1]
+LATEST=max(m["lastCap"], key=iso)
 cap={int(k):int(v) for k,v in (x.split(':') for x in m['lastCap'][LATEST].split(','))}
 with open('out/rex_points.csv','w',newline='') as f:
     w=csv.writer(f); w.writerow(['point_key','loc','name','dir','seg','zone','design_cap','op_cap_12_05_evening','is_pool'])

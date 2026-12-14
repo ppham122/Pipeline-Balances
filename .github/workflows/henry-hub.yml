@@ -19,13 +19,16 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Collect Sabine and EIA data and validate the dashboard
         id: feeds
         continue-on-error: true
         run: python3 daily.py
       - name: Commit validated data only
         run: |
-          git add -- 'Henry Hub.html' balance.csv meters.csv cash.csv raw/spot.html raw/????-??-??.html
+          python3 audit_balances.py
+          git add -- interconnects.csv daily_cycles.csv 'Henry Hub.html' balance.csv meters.csv cash.csv raw/spot.html raw/????-??-??.html
           if git diff --cached --quiet; then
             echo 'No published changes.'
             exit 0

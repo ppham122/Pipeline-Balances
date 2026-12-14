@@ -1,0 +1,39 @@
+name: REX and NGPL cycle refresh
+on:
+  schedule:
+    - cron: '24 13,17,18,21,22 * * *'
+      timezone: America/Chicago
+    - cron: '14 1,6,11,15,20,23 * * *'
+      timezone: America/Chicago
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/pipelines.yml', 'pipeline.py', 'collect.cjs', 'audit_balances.py']
+permissions:
+  contents: write
+concurrency:
+  group: henry-hub-daily
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Install the browser driver
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.56.1
+      - name: Collect, rebuild and reconcile
+        run: python3 pipeline.py
+      - name: Publish validated cycles together
+        run: |
+          git add -- rex/data/{meta.json,p.json,rex_*.csv} ngpl/data/raw/live.json ngpl/data/ngpl_*.csv postings.json daily_cycles.csv interconnects.csv raw/ngpl.csv 'Henry Hub.html'
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Refresh REX and NGPL cycles and reconcile interconnects"
+          git push origin HEAD:main
+      - name: Report incomplete feeds
+        run: test ! -e .feeds-incomplete

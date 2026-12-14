@@ -15,7 +15,7 @@ raw/locations.txt, locations2.txt  EBB Location Data Download, active locations:
                      loc|dir|county36|state|type|seg|party36 with N:/C: (and N+:/C+:) dictionaries
 raw/opcap_line.txt   point operating capacity where it differs from design (same in every cycle pulled)
 """
-import csv, os
+import csv, os, json
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.path.join(HERE, '..', 'data', 'raw'); OUT = os.path.join(HERE, '..', 'data')
 CYC = {'1': 'Timely', '2': 'Evening', '3': 'ID1', '4': 'ID2', '5': 'ID3'}
@@ -31,6 +31,18 @@ b36 = lambda s: int(s, 36)
 pts = [l.rstrip('\n').split('|') for l in open(os.path.join(RAW, 'points.psv'))]
 pts += [l.rstrip('\n').split('|') for l in open(os.path.join(RAW, 'points_extra.psv')) if l.strip()]
 PIDX = {(p[0], p[4]): i for i, p in enumerate(pts)}
+
+# New exports store complete nonzero schedules per cycle. Keep legacy indices fixed.
+live = json.load(open(os.path.join(RAW, 'live.json'))) if os.path.exists(os.path.join(RAW,'live.json')) else {}
+legacy_caps = [r[6] for r in pts]
+for key, snap in sorted(live.items()):
+    for row in snap['new']:
+        k = row[0],row[4]
+        if k not in PIDX:
+            PIDX[k] = len(pts)
+            pts.append(row)
+    for k, cap in snap['caps'].items():
+        pts[PIDX[k[:-1],k[-1]]][6] = str(cap)
 
 # ---- location attributes (EBB Location Data Download) ----
 TYPES = {'LDC': 'LDC (utility)', 'INT': 'Pipeline interconnect', 'EGN': 'Power plant', 'VIR': 'Citygate / virtual (CDP)',
@@ -74,6 +86,11 @@ for it in open(os.path.join(RAW, 'storage.txt')).read().strip().split(','):
 for it in open(os.path.join(RAW, 'storage_id2.txt')).read().split():
     k, v = it.split('='); inj, wd = v.split(':'); stor[tuple(k.split('~'))] = (int(inj), int(wd))
 
+for key, snap in live.items():
+    k = tuple(key.split('~'))
+    sched[k] = {PIDX[pt[:-1],pt[-1]]:q for pt,q in snap['qty'].items()}
+    stor[k] = snap['storage'][:2]
+
 bal = {}; tbal = {}; pbal = {}
 order = sorted(sched)
 with open(os.path.join(OUT, 'ngpl_point_sched.csv'), 'w', newline='') as f:
@@ -84,9 +101,13 @@ with open(os.path.join(OUT, 'ngpl_point_sched.csv'), 'w', newline='') as f:
             q = m.get(i, 0); pq = (prev or {}).get(i, 0)
             if not q and not pq: continue
             loc, name, zn, seg, d, des, op, fi = pts[i]
+            if day+'~'+c in live:
+                op = live[day+'~'+c]['caps'].get(loc+d,0)
+            elif i < len(legacy_caps):
+                op = legacy_caps[i]
             util = round(100 * q / int(op), 1) if int(op) > 1 else ''
             w.writerow([day, CYC[c], f'{loc}-{d}', loc, name, 'Receipt' if d == 'R' else 'Delivery', ZONES.get(zn, zn), seg, q,
-                        q - pq if prev is not None else '', util])
+                        q - pq if prev is not None and (int(c)==1 or order[n_-1]==(day,str(int(c)-1))) else '', util])
             if not q: continue
             b = bal.setdefault((day, c, zn), [0, 0]); b[0 if d == 'R' else 1] += q
             x = LOC.get(loc, {}); ty = x.get('type_label', 'Unknown')
@@ -114,7 +135,7 @@ with open(os.path.join(OUT, 'ngpl_zone_balance.csv'), 'w', newline='') as f:
 with open(os.path.join(OUT, 'ngpl_storage.csv'), 'w', newline='') as f:
     w = csv.writer(f); w.writerow(['gas_day', 'cycle', 'injection_dth', 'withdrawal_dth', 'net_withdrawal_dth', 'inj_cap', 'wd_cap'])
     for (day, c), (inj, wd) in sorted(stor.items()):
-        w.writerow([day, CYC[c], inj, wd, wd - inj, 1000000, 2000000])
+        w.writerow([day, CYC[c], inj, wd, wd - inj, *live.get(day+"~"+c, {"storage":[0,0,1000000,2000000]})["storage"][2:]])
 
 segs = [l.rstrip('\n').split('|') for l in open(os.path.join(RAW, 'segments.psv'))]
 with open(os.path.join(OUT, 'ngpl_segment_flows.csv'), 'w', newline='') as f:
@@ -132,4 +153,9 @@ with open(os.path.join(OUT, 'ngpl_segment_flows.csv'), 'w', newline='') as f:
         s = idx[(seg, norm(desc), fd)]
         w.writerow(['2026-12-06', 'ID2', seg, SEGLINE.get(int(seg), ''), s[1], fd, s[3], op, sq, max(op - sq, 0),
                     round(100 * sq / op, 1) if op else ''])
+    for key,snap in sorted(live.items()):
+        day,c = key.split('~')
+        for (seg,desc,fd,des),(op,sq) in zip(segs,snap['segments']):
+            w.writerow([day,CYC[c],seg,SEGLINE.get(int(seg),''),desc,fd,des,op,sq,max(op-sq,0),
+                        round(100*sq/op,1) if op else ''])
 print('built', len(sched), 'cycles')
