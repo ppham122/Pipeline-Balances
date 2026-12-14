@@ -191,33 +191,33 @@ gas_day,cycle,location,upstream,downstream,sent_dth,received_dth,difference_dth,
 2026-12-10,ID2,Jefferson,REX 42499-D,NGPL 42499-R,72,,,unpaired,,
 2026-12-10,ID2,Moultrie,REX 44413-D,NGPL 44413-R,439556,,,unpaired,,
 2026-12-10,ID2,Henry Hub,NGPL 3592-D,Sabine 44949 R minus D,,,,unpaired,,
-2026-12-10,ID3,Jefferson,REX 42499-D,NGPL 42499-R,72,,,unpaired,,
-2026-12-10,ID3,Moultrie,REX 44413-D,NGPL 44413-R,415754,,,unpaired,,
-2026-12-10,ID3,Henry Hub,NGPL 3592-D,Sabine 44949 R minus D,,270978,,unpaired,,"December 10, 2026 09:32 PM CT"
+2026-12-10,ID3,Jefferson,REX 42499-D,NGPL 42499-R,72,72,0,equal,,12/10/2026 09:45 PM
+2026-12-10,ID3,Moultrie,REX 44413-D,NGPL 44413-R,415754,415756,-2,different,,12/10/2026 09:45 PM
+2026-12-10,ID3,Henry Hub,NGPL 3592-D,Sabine 44949 R minus D,270978,270978,0,equal,12/10/2026 09:45 PM,"December 10, 2026 09:32 PM CT"
 2026-12-11,Timely,Jefferson,REX 42499-D,NGPL 42499-R,73,,,unpaired,,
 2026-12-11,Timely,Moultrie,REX 44413-D,NGPL 44413-R,506487,,,unpaired,,
 2026-12-11,Timely,Henry Hub,NGPL 3592-D,Sabine 44949 R minus D,,,,unpaired,,
-2026-12-11,Evening,Jefferson,REX 42499-D,NGPL 42499-R,73,,,unpaired,,
-2026-12-11,Evening,Moultrie,REX 44413-D,NGPL 44413-R,501106,,,unpaired,,
-2026-12-11,Evening,Henry Hub,NGPL 3592-D,Sabine 44949 R minus D,,,,unpaired,,
-2026-12-11,ID1,Jefferson,REX 42499-D,NGPL 42499-R,73,,,unpaired,,
-2026-12-11,ID1,Moultrie,REX 44413-D,NGPL 44413-R,500213,,,unpaired,,
-2026-12-11,ID1,Henry Hub,NGPL 3592-D,Sabine 44949 R minus D,,,,unpaired,,
-2026-12-11,ID2,Jefferson,REX 42499-D,NGPL 42499-R,73,,,unpaired,,
-2026-12-11,ID2,Moultrie,REX 44413-D,NGPL 44413-R,469450,,,unpaired,,
-2026-12-11,ID2,Henry Hub,NGPL 3592-D,Sabine 44949 R minus D,,,,unpaired,,
-2026-12-11,ID3,Jefferson,REX 42499-D,NGPL 42499-R,73,,,unpaired,,
-2026-12-11,ID3,Moultrie,REX 44413-D,NGPL 44413-R,515072,,,unpaired,,
-2026-12-11,ID3,Henry Hub,NGPL 3592-D,Sabine 44949 R minus D,,308427,,unpaired,,"December 11, 2026 09:33 PM CT"
-2026-12-12,Timely,Jefferson,REX 42499-D,NGPL 42499-R,130,,,unpaired,,
-2026-12-12,Timely,Moultrie,REX 44413-D,NGPL 44413-R,648231,,,unpaired,,
-2026-12-12,Timely,Henry Hub,NGPL 3592-D,Sabine 44949 R minus D,,,,unpaired,,
-2026-12-12,Evening,Jefferson,REX 42499-D,NGPL 42499-R,130,,,unpaired,,
-2026-12-12,Evening,Moultrie,REX 44413-D,NGPL 44413-R,651861,,,unpaired,,
-2026-12-12,Evening,Henry Hub,NGPL 3592-D,Sabine 44949 R minus D,,,,unpaired,,
-2026-12-12,ID1,Jefferson,REX 42499-D,NGPL 42499-R,130,,,unpaired,,
-2026-12-12,ID1,Moultrie,REX 44413-D,NGPL 44413-R,667844,,,unpaired,,
-2026-12-12,ID1,Henry Hub,NGPL 3592-D,Sabine 44949 R minus D,,,,unpaired,,
+2026-12-11,Evening,Jefferson,REX 42499-D,NGPL 42499-R,73,73,0,equal,,12/10/2026 08:45 PM
+2026-12-11,Evening,Moultrie,REX 44413-D,NGPL 44413-R,501106,501106,0,equal,,12/10/2026 08:45 PM
+2026-12-11,Evening,Henry Hub,NGPL 3592-D,Sabine 44949 R minus D,306782,,,unpaired,12/10/2026 08:45 PM,
+2026-12-11,ID1,Jefferson,REX 42499-D,NGPL 42499-R,73,73,0,equal,,12/11/2026 12:46 PM
+2026-12-11,ID1,Moultrie,REX 44413-D,NGPL 44413-R,500213,500213,0,equal,,12/11/2026 12:46 PM
+2026-12-11,ID1,Henry Hub,NGPL 3592-D,Sabine 44949 R minus D,322160,,,unpaired,12/11/2026 12:46 PM,
+2026-12-11,ID2,Jefferson,REX 42499-D,NGPL 42499-R,73,73,0,equal,,12/11/2026 05:15 PM
+2026-12-11,ID2,Moultrie,REX 44413-D,NGPL 44413-R,469450,461320,8130,different,,12/11/2026 05:15 PM
+2026-12-11,ID2,Henry Hub,NGPL 3592-D,Sabine 44949 R minus D,311395,,,unpaired,12/11/2026 05:15 PM,
+2026-12-11,ID3,Jefferson,REX 42499-D,NGPL 42499-R,73,73,0,equal,,12/11/2026 09:46 PM
+2026-12-11,ID3,Moultrie,REX 44413-D,NGPL 44413-R,515072,515087,-15,different,,12/11/2026 09:46 PM
+2026-12-11,ID3,Henry Hub,NGPL 3592-D,Sabine 44949 R minus D,308427,308427,0,equal,12/11/2026 09:46 PM,"December 11, 2026 09:33 PM CT"
+2026-12-12,Timely,Jefferson,REX 42499-D,NGPL 42499-R,130,130,0,equal,,12/11/2026 04:45 PM
+2026-12-12,Timely,Moultrie,REX 44413-D,NGPL 44413-R,648231,648232,-1,different,,12/11/2026 04:45 PM
+2026-12-12,Timely,Henry Hub,NGPL 3592-D,Sabine 44949 R minus D,338371,,,unpaired,12/11/2026 04:45 PM,
+2026-12-12,Evening,Jefferson,REX 42499-D,NGPL 42499-R,130,130,0,equal,,12/11/2026 08:45 PM
+2026-12-12,Evening,Moultrie,REX 44413-D,NGPL 44413-R,651861,651861,0,equal,,12/11/2026 08:45 PM
+2026-12-12,Evening,Henry Hub,NGPL 3592-D,Sabine 44949 R minus D,334430,,,unpaired,12/11/2026 08:45 PM,
+2026-12-12,ID1,Jefferson,REX 42499-D,NGPL 42499-R,130,130,0,equal,,12/12/2026 12:45 PM
+2026-12-12,ID1,Moultrie,REX 44413-D,NGPL 44413-R,667844,667844,0,equal,,12/12/2026 12:45 PM
+2026-12-12,ID1,Henry Hub,NGPL 3592-D,Sabine 44949 R minus D,315469,,,unpaired,12/12/2026 12:45 PM,
 2026-12-12,ID2,Jefferson,REX 42499-D,NGPL 42499-R,130,130,0,equal,,12/12/2026 05:15 PM
 2026-12-12,ID2,Moultrie,REX 44413-D,NGPL 44413-R,669857,669677,180,different,,12/12/2026 05:15 PM
 2026-12-12,ID2,Henry Hub,NGPL 3592-D,Sabine 44949 R minus D,315557,,,unpaired,12/12/2026 05:15 PM,
