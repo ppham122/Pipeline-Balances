@@ -64,8 +64,8 @@ async function pull(browser,pipe,jobs,dir){
           'https://pipeline2.kindermorgan.com/Capacity/OpAvail'+kind+'.aspx?code=NGPL'
         const page = pages[url] ||= await openPage(browser,url)
         await page.bringToFront()
-        result[side] = await deadline(pipe==='rex'?await rex(page,day,cycle,side):
-          await page.evaluate(args=>NGPL.pull(...args),[day,cycle,kind==='Point'?side:null]))
+        result[side] = await deadline(pipe==='rex'?rex(page,day,cycle,side):
+          page.evaluate(args=>NGPL.pull(...args),[day,cycle,kind==='Point'?side:null]))
         await sleep(1500)
       }
       result.captured = new Date().toISOString()
