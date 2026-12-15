@@ -251,6 +251,6 @@ gas_day,cycle,location,upstream,downstream,sent_dth,received_dth,difference_dth,
 2026-12-14,ID2,Jefferson,REX 42499-D,NGPL 42499-R,,129,,unpaired,,12/14/2026 05:15 PM
 2026-12-14,ID2,Moultrie,REX 44413-D,NGPL 44413-R,,433269,,unpaired,,12/14/2026 05:15 PM
 2026-12-14,ID2,Henry Hub,NGPL 3592-D,Sabine 44949 R minus D,321872,,,unpaired,12/14/2026 05:15 PM,
-2026-12-15,Timely,Jefferson,REX 42499-D,NGPL 42499-R,,130,,unpaired,,12/14/2026 04:45 PM
-2026-12-15,Timely,Moultrie,REX 44413-D,NGPL 44413-R,,493747,,unpaired,,12/14/2026 04:45 PM
+2026-12-15,Timely,Jefferson,REX 42499-D,NGPL 42499-R,130,130,0,equal,12/14/2026 17:00:44,12/14/2026 04:45 PM
+2026-12-15,Timely,Moultrie,REX 44413-D,NGPL 44413-R,493747,493747,0,equal,12/14/2026 17:00:44,12/14/2026 04:45 PM
 2026-12-15,Timely,Henry Hub,NGPL 3592-D,Sabine 44949 R minus D,249461,,,unpaired,12/14/2026 04:45 PM,
