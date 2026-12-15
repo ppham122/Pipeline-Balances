@@ -52,7 +52,8 @@ async function deadline(task) {
 }
 
 async function pull(browser,pipe,jobs,dir){
-  const pages = {}
+  let pages = {}
+  let failures = 0
   for(const [day,cycle] of jobs){
     const key = pipe+'-'+day+'-'+cycle
     const result = {}
@@ -69,11 +70,16 @@ async function pull(browser,pipe,jobs,dir){
       }
       result.captured = new Date().toISOString()
       fs.writeFileSync(dir+'/'+key+'.json',JSON.stringify(result))
+      failures = 0
       console.log('Collected',key)
     }catch(e){
       console.error(key,e.message.slice(0,300))
       process.exitCode=1
-      break
+      // A delayed posting should not block the other gas day.
+      if (++failures >= 2) break
+      for (const page of Object.values(pages)) await page.close().catch(()=>{})
+      pages = {}
+      await sleep(3000)
     }
   }
 }

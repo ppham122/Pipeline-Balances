@@ -15,7 +15,7 @@ raw/locations.txt, locations2.txt  EBB Location Data Download, active locations:
                      loc|dir|county36|state|type|seg|party36 with N:/C: (and N+:/C+:) dictionaries
 raw/opcap_line.txt   point operating capacity where it differs from design (same in every cycle pulled)
 """
-import csv, os, json
+import csv, os, json, datetime as dt
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.path.join(HERE, '..', 'data', 'raw'); OUT = os.path.join(HERE, '..', 'data')
 CYC = {'1': 'Timely', '2': 'Evening', '3': 'ID1', '4': 'ID2', '5': 'ID3'}
@@ -96,7 +96,9 @@ order = sorted(sched)
 with open(os.path.join(OUT, 'ngpl_point_sched.csv'), 'w', newline='') as f:
     w = csv.writer(f); w.writerow(['gas_day', 'cycle', 'point_key', 'loc', 'name', 'dir', 'zone', 'seg', 'sched_dth', 'chg_dth', 'util_pct'])
     for n_, (day, c) in enumerate(order):
-        m = sched[(day, c)]; prev = sched[order[n_ - 1]] if n_ else None
+        m = sched[(day, c)]
+        prior = (day,str(int(c)-1)) if c != '1' else (str(dt.date.fromisoformat(day)-dt.timedelta(days=1)),'5')
+        prev = sched.get(prior)
         for i in sorted(set(m) | set(prev or {})):
             q = m.get(i, 0); pq = (prev or {}).get(i, 0)
             if not q and not pq: continue
@@ -107,7 +109,7 @@ with open(os.path.join(OUT, 'ngpl_point_sched.csv'), 'w', newline='') as f:
                 op = legacy_caps[i]
             util = round(100 * q / int(op), 1) if int(op) > 1 else ''
             w.writerow([day, CYC[c], f'{loc}-{d}', loc, name, 'Receipt' if d == 'R' else 'Delivery', ZONES.get(zn, zn), seg, q,
-                        q - pq if prev is not None and (int(c)==1 or order[n_-1]==(day,str(int(c)-1))) else '', util])
+                        q - pq if prev is not None else '', util])
             if not q: continue
             b = bal.setdefault((day, c, zn), [0, 0]); b[0 if d == 'R' else 1] += q
             x = LOC.get(loc, {}); ty = x.get('type_label', 'Unknown')

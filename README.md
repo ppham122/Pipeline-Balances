@@ -14,7 +14,7 @@ The bot only commits changed data and rebuilt outputs to main. A failed source k
 
 From this directory, run `python3 build.py` to rebuild the dashboard, balance.csv and meters.csv from local files. Python 3.9+ is sufficient on macOS. To update first, run `python3 fetch.py` to request the past seven days and EIA history, or `python3 fetch.py 2026-12-13 31` for an explicit end date and day count. Then rebuild. Check console output for missed dates. GitHub Actions handles the scheduled refresh described below.
 
-The fetcher keeps one posting per day, skips archived Intraday 3 dates, and can replace earlier cycles. Archive raw files separately if you want to retain revisions. NGPL is a fixed extract of 3592-D from ngpl/data/ngpl_point_sched.csv in the supplied zip. The dashboard compares only matching cycles. The parser checks effective dates and expects 21 HH rows. Review meter changes if this check fails.
+The fetcher keeps one posting per day, skips archived Intraday 3 dates, and can replace earlier cycles. Archive raw files separately if you want to retain revisions. The pipeline workflow refreshes meter 3592-D from ngpl/data/ngpl_point_sched.csv. The dashboard compares only matching cycles. The parser checks effective dates and expects 21 HH rows. Review meter changes if this check fails.
 
 ## Interpretation
 
@@ -42,3 +42,19 @@ Raw Sabine links are in meters.csv. Daily spot series https://www.eia.gov/dnav/n
 Start with `HANDOFF.md`, then each folder's `README.md`.
 
 `main` is the live copy. Each update goes on its own branch and is merged only after review.
+
+## REX, NGPL and Muse
+
+[Cycle refresh](https://github.com/ppham122/Pipeline-Balances/actions/workflows/pipelines.yml) checks the public browser reports at 13:24, 17:24, 18:24, 21:24 and 22:24 Chicago time with six additional retry windows. It attempts up to eight missing cycles per pipeline per run in the trailing two weeks, including tomorrow's posted schedules. A red run can publish valid cycles while others remain outstanding. Run workflow on main retries gaps. Existing posted cycles are skipped, so later revisions require a separate recheck. Notices are outside this job.
+
+For consistent Muse reads, resolve main once and use that SHA for all files. Keep using rex/data/rex_zone_balance.csv and ngpl/data/ngpl_zone_balance.csv for zones. The additional files are
+
+- [daily_cycles.csv](daily_cycles.csv) with one row per pipeline, gas day and cycle. Receipts minus deliveries includes NGPL net storage and excludes REX pools. Compare the same cycle yesterday using the dod columns. Prior cycle follows Timely, Evening, ID1, ID2, ID3, then next-day Timely. Missing comparisons are blank.
+- [interconnects.csv](interconnects.csv) with upstream less downstream scheduled Dth at equal gas day and cycle. Unpaired rows lack a comparable posting. Henry Hub compares NGPL 3592-D with Sabine 44949 receipts less deliveries. Sabine keeps only its latest cycle per day. Never sum cycles to obtain a daily quantity. Use ID3 for completed days and label earlier cycles provisional.
+- [postings.json](postings.json) with capture and source times where available. Numeric suffixes 1 through 5 follow the cycle sequence above. REX uses 6 internally for ID3.
+
+### Moultrie investigation
+
+Direct rechecks of [Tallgrass](https://pipeline.tallgrassenergylp.com/Pages/Point.aspx?pipeline=501&type=OA) delivery 44413 and [NGPL](https://pipeline2.kindermorgan.com/Capacity/OpAvailPoint.aspx?code=NGPL) receipt 44413 confirmed 854,938 Dth on both sides November 30 ID2. At ID3 NGPL posted 692,300 at 21:46 Central and REX posted 631,009 at 21:55:32. The reductions differed by 61,291 Dth. Both showed 1,750,000 operating capacity. December 13 Evening showed a 44,270 Dth gap that closed at ID1. The gap can occur before intraday scheduling and can persist through ID3. These are differences between published schedules. Posting order alone cannot establish whether confirmations, revisions or accounting caused them. Request both operators' confirmation histories for those cycles to determine why. Retain both values.
+
+Run python3 audit_balances.py to verify raw rebuilds and regenerate the comparison files offline.

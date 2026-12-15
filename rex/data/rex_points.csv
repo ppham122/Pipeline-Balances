@@ -84,3 +84,4 @@ point_key,loc,name,dir,seg,zone,design_cap,op_cap_12_05_evening,is_pool
 61015-D,61015,KERN/REX WAGON WHEEL (OT #38) LINCOLN,Delivery,640,Overthrust Lease,0,1716,N
 44962-D,44962,LEBANON HUB POOL,Delivery,370,Zone 3,0,,Y
 60364-R,60364,REX/REX CHEYENNE COMPRESSION POOL,Receipt,170,Cheyenne Hub,0,1,Y
+42228-R,42228,CIG/REX FREWEN LAKE SWEETWATER,Receipt,130,Z1 Wamsutter,429268,,N

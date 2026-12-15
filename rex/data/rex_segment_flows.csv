@@ -5214,7 +5214,7 @@ row_key,gas_day,cycle,direction,seg,description,zone,sched_dth,op_cap_dth
 2026-12-14|Timely|Eastbound|140,2026-12-14,Timely,Eastbound,140,ECHO TO ARLINGTON,Z1 Wamsutter,0,2091000
 2026-12-14|Timely|Eastbound|150,2026-12-14,Timely,Eastbound,150,ARLINGTON TO WY CO STATE LINE,Z1 Wamsutter,0,2091000
 2026-12-14|Timely|Eastbound|160,2026-12-14,Timely,Eastbound,160,WY CO ST. LINE TO CHEYENNE HUB,Cheyenne Hub,0,2091000
-2026-12-14|Timely|Eastbound|170,2026-12-14,Timely,Eastbound,170,CHEYENNE HUB ENHANCEMENT COMPRESSION FACILITIES,Cheyenne Hub,673008,1115213
+2026-12-14|Timely|Eastbound|170,2026-12-14,Timely,Eastbound,170,CHEYENNE HUB ENHANCEMENT COMPRESSION FACILITIES,Cheyenne Hub,0,1115213
 2026-12-14|Timely|Eastbound|200,2026-12-14,Timely,Eastbound,200,CHEYENNE HUB TO CO WY ST LINE,Zone 2,37362,1129000
 2026-12-14|Timely|Eastbound|210,2026-12-14,Timely,Eastbound,210,CO WY ST LINE TO WY NE ST LINE,Zone 2,37362,1129000
 2026-12-14|Timely|Eastbound|220,2026-12-14,Timely,Eastbound,220,WY NE ST LINE TO NE CO ST LINE,Zone 2,37362,1129000
