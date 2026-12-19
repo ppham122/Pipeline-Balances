@@ -748,3 +748,10 @@ gas_day,cycle,zone,zone_order,receipts_dth,deliveries_dth,net_dth
 2026-12-19,ID1,Zone 3,5,3032095,3322904,-290809
 2026-12-19,ID1,Seneca Lateral,6,296796,0,296796
 2026-12-19,ID1,Overthrust Lease,7,114115,367838,-253723
+2026-12-20,Timely,Z1 Meeker,1,463471,57797,405674
+2026-12-20,Timely,Z1 Wamsutter,2,33968,978763,-944795
+2026-12-20,Timely,Cheyenne Hub,3,1150011,38009,1112002
+2026-12-20,Timely,Zone 2,4,0,612089,-612089
+2026-12-20,Timely,Zone 3,5,3024950,3296546,-271596
+2026-12-20,Timely,Seneca Lateral,6,296796,0,296796
+2026-12-20,Timely,Overthrust Lease,7,114115,366823,-252708
