@@ -1283,3 +1283,15 @@ gas_day,cycle,point_type,receipts_dth,deliveries_dth,net_dth
 2026-12-21,Evening,Renewable gas,4425,15,4410
 2026-12-21,Evening,Storage field,0,201922,-201922
 2026-12-21,Evening,Wellhead,287689,0,287689
+2026-12-21,ID1,Citygate / virtual (CDP),61737,2069478,-2007741
+2026-12-21,ID1,End user,0,171,-171
+2026-12-21,ID1,Gathering,149195,5657,143538
+2026-12-21,ID1,LDC (utility),0,64984,-64984
+2026-12-21,ID1,LNG export,0,885471,-885471
+2026-12-21,ID1,Other,0,3500,-3500
+2026-12-21,ID1,Pipeline interconnect,4824096,2129185,2694911
+2026-12-21,ID1,Power plant,0,397116,-397116
+2026-12-21,ID1,Processing plant,182534,0,182534
+2026-12-21,ID1,Renewable gas,4425,15,4410
+2026-12-21,ID1,Storage field,0,166922,-166922
+2026-12-21,ID1,Wellhead,311026,0,311026
