@@ -150,7 +150,7 @@ point_key,loc,name,dir,zone_code,zone,seg,line,design_cap,op_cap_latest,flow_ind
 3988-R,3988,OZARK/NGPL LAWRE,Receipt,08,Gulf Coast Mainline,27,Gulf Coast,100000,100000,R,INT,Pipeline interconnect,OZARK GAS TRANSMISSION SYSTEM,Lawrence,AR
 5332-R,5332,PALOTX/NGPL #1 WASHITA,Receipt,02,Midcontinent,5,Amarillo,46139,46139,R,INT,Pipeline interconnect,PALO DURO PIPELINES (TEXAS GATHERING) L.P.,Washita,OK
 5383-R,5383,EMP-EOIT/NGPL CORN WASHITA,Receipt,02,Midcontinent,3,Amarillo,150000,150000,R,INT,Pipeline interconnect,ENABLE OKLAHOMA INTRASTATE TRANSMISSION LLC,Washita,OK
-5388-R,5388,ONEOKFS/NGPL CUS,Receipt,02,Midcontinent,3,Amarillo,174040,174040,R,INT,Pipeline interconnect,ONEOK FIELD SERVICES COMPANY,Custer,OK
+5388-R,5388,ONEOKFS/NGPL CUS,Receipt,02,Midcontinent,3,Amarillo,174040,1,R,INT,Pipeline interconnect,ONEOK FIELD SERVICES COMPANY,Custer,OK
 5423-R,5423,SSC GPL/NGPL BAR,Receipt,02,Midcontinent,11,Amarillo,174040,174040,R,INT,Pipeline interconnect,SOUTHERN STAR CENTRAL GAS PIPELINE INC.,Barton,KS
 5556-R,5556,EMP-EOIT/NGPL BE,Receipt,02,Midcontinent,6,Amarillo,175000,175000,R,INT,Pipeline interconnect,ENABLE OKLAHOMA INTRASTATE TRANSMISSION LLC,Beckham,OK
 6216-R,6216,KMTP/NGPL HAGIST RANCH DUVAL,Receipt,04,South Texas,21,Gulf Coast,102500,102500,BD,INT,Pipeline interconnect,KINDER MORGAN TEXAS PIPELINE LLC,Duval,TX
