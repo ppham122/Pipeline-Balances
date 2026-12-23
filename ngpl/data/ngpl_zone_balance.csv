@@ -1139,6 +1139,16 @@ gas_day,cycle,zone,zone_order,receipts_dth,deliveries_dth,net_dth
 2026-12-22,ID2,Gulf Coast Mainline,8,0,0,0
 2026-12-22,ID2,Market Delivery,9,0,2151375,-2151375
 2026-12-22,ID2,Storage (system),10,225184,0,225184
+2026-12-22,ID3,Permian,1,476708,162903,313805
+2026-12-22,ID3,Midcontinent,2,782641,52935,729706
+2026-12-22,ID3,Amarillo Mainline,3,59678,0,59678
+2026-12-22,ID3,Iowa-Illinois,4,839371,0,839371
+2026-12-22,ID3,TexOk,5,1936885,686673,1250212
+2026-12-22,ID3,South Texas,6,1271490,826899,444591
+2026-12-22,ID3,Louisiana,7,49063,1275261,-1226198
+2026-12-22,ID3,Gulf Coast Mainline,8,0,0,0
+2026-12-22,ID3,Market Delivery,9,0,2155222,-2155222
+2026-12-22,ID3,Storage (system),10,182314,0,182314
 2026-12-23,Timely,Permian,1,479839,205848,273991
 2026-12-23,Timely,Midcontinent,2,587607,52815,534792
 2026-12-23,Timely,Amarillo Mainline,3,475,0,475
@@ -1149,3 +1159,13 @@ gas_day,cycle,zone,zone_order,receipts_dth,deliveries_dth,net_dth
 2026-12-23,Timely,Gulf Coast Mainline,8,0,0,0
 2026-12-23,Timely,Market Delivery,9,0,2100362,-2100362
 2026-12-23,Timely,Storage (system),10,490905,0,490905
+2026-12-23,Evening,Permian,1,488519,214439,274080
+2026-12-23,Evening,Midcontinent,2,574456,52815,521641
+2026-12-23,Evening,Amarillo Mainline,3,475,0,475
+2026-12-23,Evening,Iowa-Illinois,4,612223,0,612223
+2026-12-23,Evening,TexOk,5,1748140,1046970,701170
+2026-12-23,Evening,South Texas,6,1142714,808260,334454
+2026-12-23,Evening,Louisiana,7,35640,1251020,-1215380
+2026-12-23,Evening,Gulf Coast Mainline,8,0,0,0
+2026-12-23,Evening,Market Delivery,9,0,2130552,-2130552
+2026-12-23,Evening,Storage (system),10,540252,0,540252
