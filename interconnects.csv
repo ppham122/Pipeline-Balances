@@ -379,4 +379,4 @@ gas_day,cycle,location,upstream,downstream,sent_dth,received_dth,difference_dth,
 2026-12-23,Timely,Henry Hub,NGPL 3592-D,Sabine 44949 R minus D,287294,,,unpaired,12/22/2026 04:46 PM,
 2026-12-23,Evening,Jefferson,REX 42499-D,NGPL 42499-R,75,75,0,equal,12/22/2026 21:00:55,12/22/2026 08:45 PM
 2026-12-23,Evening,Moultrie,REX 44413-D,NGPL 44413-R,385749,385749,0,equal,12/22/2026 21:00:55,12/22/2026 08:45 PM
-2026-12-23,Evening,Henry Hub,NGPL 3592-D,Sabine 44949 R minus D,240384,239271,1113,different,12/22/2026 08:45 PM,"December 22, 2026 08:00 PM CT"
+2026-12-23,Evening,Henry Hub,NGPL 3592-D,Sabine 44949 R minus D,240384,,,unpaired,12/22/2026 08:45 PM,
