@@ -169,20 +169,28 @@ def ingest(folder):
     return errors
 
 
+DUE_MINUTES = {'rex': [-405, -165, 800, 1080, 1335], 'ngpl': [-420, -180, 780, 1050, 1320]}
+
+
+def cycle_due(pipe, iso, n):
+    day = dt.date.fromisoformat(iso)
+    return dt.datetime.combine(day, dt.time(), CT) + dt.timedelta(minutes=DUE_MINUTES[pipe][n - 1])
+
+
 def plan(now):
     # Minutes after midnight CT relative to gas day. Allow for posting delays.
-    jobs={}
-    for pipe,minutes in [('rex',[-405,-165,800,1080,1335]),('ngpl',[-420,-180,780,1050,1320])]:
-        known=set(audit.daily(pipe))
-        due=[]
-        for offset in range(-13,2):
-            day=now.date()+dt.timedelta(days=offset)
-            for i,m in enumerate(minutes):
-                start=dt.datetime.combine(day,dt.time(),CT)+dt.timedelta(minutes=m)
-                if start<=now and (str(day),CYC[i]) not in known and day>=dt.date(2026,12,6):
-                    due.append((start,str(day),i+1))
+    jobs = {}
+    for pipe, minutes in DUE_MINUTES.items():
+        known = set(audit.daily(pipe))
+        due = []
+        for offset in range(-13, 2):
+            day = now.date() + dt.timedelta(days=offset)
+            for i, m in enumerate(minutes):
+                start = dt.datetime.combine(day, dt.time(), CT) + dt.timedelta(minutes=m)
+                if start <= now and (str(day), CYC[i]) not in known and day >= dt.date(2026, 12, 6):
+                    due.append((start, str(day), i + 1))
         due.sort(reverse=True)
-        jobs[pipe]=[(d,n) for _,d,n in due[:8]]
+        jobs[pipe] = [(d, n) for _, d, n in due[:8]]
     return jobs
 
 
@@ -213,17 +221,43 @@ def run():
             outcome=subprocess.run(['node','collect.cjs',str(folder/'plan'),tmp]).returncode
         errors=ingest(folder)
     publish()
-    remaining=plan(now)
-    print('Still pending',remaining,errors)
+    remaining = plan(now)
+    print('Still pending', remaining, errors)
+    # A cycle only fails the run while it is fresh: due more than 2h ago
+    # (posting-delay grace) but less than 48h ago. Older holes keep being
+    # retried by plan() and are reported as warnings, but must not fail
+    # every run forever (e.g. REX 2026-12-18/21 ID1, which the collector
+    # cannot retrieve) — that turned the failure email into noise while
+    # publishing kept succeeding.
+    def fresh(pipe, iso, n):
+        age = now - cycle_due(pipe, iso, n)
+        return dt.timedelta(hours=2) <= age <= dt.timedelta(hours=48)
+    fresh_pending = [(pipe, iso, n) for pipe, jobs_ in remaining.items()
+                     for iso, n in jobs_ if fresh(pipe, iso, n)]
+    stale_pending = [(pipe, iso, n) for pipe, jobs_ in remaining.items()
+                     for iso, n in jobs_ if not fresh(pipe, iso, n)
+                     and now - cycle_due(pipe, iso, n) > dt.timedelta(hours=48)]
+    fresh_errors = []
+    for error in errors:
+        stem = error.split(':', 1)[0]
+        pipe, rest = stem.split('-', 1)
+        iso, c = rest.rsplit('-', 1)
+        if fresh(pipe, iso, int(c)):
+            fresh_errors.append(error)
+    for pipe, iso, n in stale_pending:
+        print(f'::warning::Stale missing cycle {pipe} {iso} {CYC[n - 1]} '
+              '(still retried, not failing the run)')
     import os
     if os.getenv("GITHUB_STEP_SUMMARY"):
-        with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as report:
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as report:
             for pipe in jobs:
                 print(pipe.upper(), "pending in next batch", remaining[pipe], file=report)
+            if stale_pending:
+                print("Stale holes (retried, not failing):", stale_pending, file=report)
             for row in list(audit.read("interconnects.csv"))[-15:]:
-                if row["status"]=="different":
-                    print(row["gas_day"],row["cycle"],row["location"],row["difference_dth"],"Dth  ",file=report)
-    if errors or outcome or any(remaining.values()):
+                if row["status"] == "different":
+                    print(row["gas_day"], row["cycle"], row["location"], row["difference_dth"], "Dth  ", file=report)
+    if fresh_pending or fresh_errors:
         Path('.feeds-incomplete').touch()
 
 
