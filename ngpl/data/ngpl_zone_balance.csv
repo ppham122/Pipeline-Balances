@@ -1419,3 +1419,13 @@ gas_day,cycle,zone,zone_order,receipts_dth,deliveries_dth,net_dth
 2026-12-28,Evening,Gulf Coast Mainline,8,0,0,0
 2026-12-28,Evening,Market Delivery,9,0,2757968,-2757968
 2026-12-28,Evening,Storage (system),10,469239,0,469239
+2026-12-28,ID1,Permian,1,554707,180770,373937
+2026-12-28,ID1,Midcontinent,2,662867,53666,609201
+2026-12-28,ID1,Amarillo Mainline,3,51584,0,51584
+2026-12-28,ID1,Iowa-Illinois,4,824402,0,824402
+2026-12-28,ID1,TexOk,5,1883025,1108712,774313
+2026-12-28,ID1,South Texas,6,1261337,780512,480825
+2026-12-28,ID1,Louisiana,7,51238,1305994,-1254756
+2026-12-28,ID1,Gulf Coast Mainline,8,0,0,0
+2026-12-28,ID1,Market Delivery,9,0,2706419,-2706419
+2026-12-28,ID1,Storage (system),10,417584,0,417584
