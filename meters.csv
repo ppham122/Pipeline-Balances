@@ -2020,46 +2020,46 @@ gas_day,cycle,posted_ct,scope,name,loc,direction,design,operating,scheduled,oac,
 2026-12-29,Intraday 3,"December 29, 2026 09:28 PM CT",Other,Trunkline Holmwood,482116,R,200000,200000,45030,154969,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F29%2F2026&type=1
 2026-12-29,Intraday 3,"December 29, 2026 09:28 PM CT",HH,Trunkline Rec - HH Low Pressure,11200,R,130000,130000,65080,64923,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F29%2F2026&type=1
 2026-12-29,Intraday 3,"December 29, 2026 09:28 PM CT",Other,Westlake Petrochem,123547,D,50000,50000,8000,41999,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F29%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",HH,Acadian - HH,11203,D,150000,135000,103107,31893,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",HH,Acadian - HH,11203,R,200000,200000,125792,74208,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",Other,Centana - Jefferson,23757,D,150000,150000,0,150000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",Other,Centana - Jefferson,23757,R,140000,140000,40080,99920,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",HH,Columbia Gulf - HH,11202,D,280000,280000,0,280000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",HH,Columbia Gulf - HH,11202,R,130000,130000,129956,44,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",Other,Enlink - Calcasieu,294215,D,100000,100000,20000,80000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",Other,Enlink - Citgo,287442,D,80000,20000,35000,0,N,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",Other,Florida - Kaplan,40535,D,150000,150000,0,150000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",Other,GOLDEN TRIANGLE POLYMERS,111605,D,140000,140000,55000,85000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",HH,Gulf South - HH,112564,D,500000,500000,76711,423289,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",HH,Gulf South - HH,112564,R,500000,500000,509482,0,Y,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",Other,HPL- High Pressure,693157,R,100000,75000,75000,0,Y,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",HH,Jefferson Island - HH,287799,D,450000,450000,80868,369132,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",HH,Jefferson Island - HH,287799,R,450000,450000,50821,399179,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",Other,KM Texas - High,463541,D,40000,40000,0,40000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",Other,KM Texas - High,463541,R,40000,40000,0,40000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",Other,KMLA - Holmwood,879896,D,200000,200000,0,200000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",Other,KMLA - Holmwood,879896,R,200000,200000,0,200000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",Other,KMTP - Jefferson,222200,D,0,0,0,0,N,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",Other,KMTP - Jefferson,222200,R,0,0,0,0,N,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",Other,Louisiana Gas System,463543,D,80000,80000,0,80000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",HH,LRC/Bridgeline - HH,287439,D,425000,620000,498556,121444,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",HH,LRC/Bridgeline - HH,287439,R,300000,200000,100000,100000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",Other,Mayne and Mertz,287757,R,20000,20000,0,20000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",HH,NGPL - HH,44949,D,640000,640000,321140,318860,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",HH,NGPL - HH,44949,R,640000,640000,632035,7965,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",Other,Petrofina - Jefferson,22835,D,55000,55000,0,55000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",HH,Sea Robin - HH,11204,R,250000,0,0,0,N,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",HH,SONAT - HH,46786,D,160000,160000,62214,97786,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",HH,SONAT - HH,46786,R,125000,125000,11681,113319,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",Other,Tejas - High,287775,D,60000,60000,0,60000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",Other,Tejas - High,287775,R,60000,60000,35022,24978,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",Other,Tejas-Low,37448,R,60000,55000,0,55000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",HH,Texas Gas - HH,42611,D,200000,160000,78831,81169,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",HH,Texas Gas - HH,42611,R,170000,0,44,0,Y,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",Other,TransCameron Pipeline,278925,D,500000,500000,496285,3715,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",HH,Trunkline Del - HH Low Pressure,782835,D,130000,130000,38195,91805,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",HH,Trunkline HH High Pressure,732835,D,500000,500000,0,500000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",HH,Trunkline HH High Pressure,732835,R,500000,500000,79876,420124,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",Other,Trunkline Holmwood,482116,R,200000,200000,45030,154970,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",HH,Trunkline Rec - HH Low Pressure,11200,R,130000,130000,55280,74720,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
-2026-12-30,Evening,"December 29, 2026 08:41 PM CT",Other,Westlake Petrochem,123547,D,50000,50000,8000,42000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",HH,Acadian - HH,11203,D,150000,135000,101598,0,Y,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",HH,Acadian - HH,11203,R,200000,200000,118077,19811,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",Other,Centana - Jefferson,23757,D,150000,150000,0,150000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",Other,Centana - Jefferson,23757,R,140000,140000,40080,99920,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",HH,Columbia Gulf - HH,11202,D,280000,280000,0,280000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",HH,Columbia Gulf - HH,11202,R,130000,130000,129956,45,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",Other,Enlink - Calcasieu,294215,D,100000,100000,20000,80000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",Other,Enlink - Citgo,287442,D,80000,20000,35000,0,N,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",Other,Florida - Kaplan,40535,D,150000,150000,0,150000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",Other,GOLDEN TRIANGLE POLYMERS,111605,D,140000,140000,55000,85000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",HH,Gulf South - HH,112564,D,500000,500000,75351,654410,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",HH,Gulf South - HH,112564,R,500000,500000,521746,0,Y,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",Other,HPL- High Pressure,693157,R,100000,75000,75000,2,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",HH,Jefferson Island - HH,287799,D,450000,450000,80860,337474,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",HH,Jefferson Island - HH,287799,R,450000,450000,54328,379925,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",Other,KM Texas - High,463541,D,40000,40000,0,40000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",Other,KM Texas - High,463541,R,40000,40000,0,40000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",Other,KMLA - Holmwood,879896,D,200000,200000,0,200000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",Other,KMLA - Holmwood,879896,R,200000,200000,0,200000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",Other,KMTP - Jefferson,222200,D,0,0,0,0,N,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",Other,KMTP - Jefferson,222200,R,0,0,0,0,N,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",Other,Louisiana Gas System,463543,D,80000,80000,0,80000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",HH,LRC/Bridgeline - HH,287439,D,425000,620000,499265,74144,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",HH,LRC/Bridgeline - HH,287439,R,300000,200000,100000,292968,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",Other,Mayne and Mertz,287757,R,20000,20000,0,20000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",HH,NGPL - HH,44949,D,640000,640000,313617,322659,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",HH,NGPL - HH,44949,R,640000,640000,610376,0,Y,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",Other,Petrofina - Jefferson,22835,D,55000,55000,0,55000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",HH,Sea Robin - HH,11204,R,250000,0,0,0,N,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",HH,SONAT - HH,46786,D,160000,160000,69600,81008,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",HH,SONAT - HH,46786,R,125000,125000,11681,138678,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",Other,Tejas - High,287775,D,60000,60000,0,60000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",Other,Tejas - High,287775,R,60000,60000,35022,24979,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",Other,Tejas-Low,37448,R,60000,55000,0,55000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",HH,Texas Gas - HH,42611,D,200000,160000,77630,82658,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",HH,Texas Gas - HH,42611,R,170000,0,44,46795,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",Other,TransCameron Pipeline,278925,D,500000,500000,488266,16546,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",HH,Trunkline Del - HH Low Pressure,782835,D,130000,130000,38195,91805,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",HH,Trunkline HH High Pressure,732835,D,500000,500000,0,500000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",HH,Trunkline HH High Pressure,732835,R,500000,500000,79876,420126,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",Other,Trunkline Holmwood,482116,R,200000,200000,45030,154970,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",HH,Trunkline Rec - HH Low Pressure,11200,R,130000,130000,49781,81666,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
+2026-12-30,Intraday 2,"December 30, 2026 05:03 PM CT",Other,Westlake Petrochem,123547,D,50000,50000,8000,42000,,https://www.gasnom.com/ip/SABINE/oauc.cfm?dt=12%2F30%2F2026&type=1
