@@ -1847,6 +1847,18 @@ gas_day,cycle,point_type,receipts_dth,deliveries_dth,net_dth
 2026-12-30,ID2,Renewable gas,4425,0,4425
 2026-12-30,ID2,Storage field,0,97141,-97141
 2026-12-30,ID2,Wellhead,328551,0,328551
+2026-12-30,ID3,Citygate / virtual (CDP),66967,2599244,-2532277
+2026-12-30,ID3,End user,0,171,-171
+2026-12-30,ID3,Gathering,106685,2857,103828
+2026-12-30,ID3,LDC (utility),0,61606,-61606
+2026-12-30,ID3,LNG export,0,996181,-996181
+2026-12-30,ID3,Other,0,3500,-3500
+2026-12-30,ID3,Pipeline interconnect,4397214,2042161,2355053
+2026-12-30,ID3,Power plant,0,439237,-439237
+2026-12-30,ID3,Processing plant,116214,0,116214
+2026-12-30,ID3,Renewable gas,4425,0,4425
+2026-12-30,ID3,Storage field,0,93484,-93484
+2026-12-30,ID3,Wellhead,329009,0,329009
 2026-12-31,Timely,Citygate / virtual (CDP),78626,2439449,-2360823
 2026-12-31,Timely,End user,0,171,-171
 2026-12-31,Timely,Gathering,106685,2857,103828
@@ -1859,3 +1871,15 @@ gas_day,cycle,point_type,receipts_dth,deliveries_dth,net_dth
 2026-12-31,Timely,Renewable gas,4425,0,4425
 2026-12-31,Timely,Storage field,0,162988,-162988
 2026-12-31,Timely,Wellhead,349215,0,349215
+2026-12-31,Evening,Citygate / virtual (CDP),49530,2452665,-2403135
+2026-12-31,Evening,End user,0,171,-171
+2026-12-31,Evening,Gathering,106685,2857,103828
+2026-12-31,Evening,LDC (utility),0,62397,-62397
+2026-12-31,Evening,LNG export,0,958025,-958025
+2026-12-31,Evening,Other,0,3500,-3500
+2026-12-31,Evening,Pipeline interconnect,4681454,2118024,2563430
+2026-12-31,Evening,Power plant,0,506795,-506795
+2026-12-31,Evening,Processing plant,120017,0,120017
+2026-12-31,Evening,Renewable gas,4425,0,4425
+2026-12-31,Evening,Storage field,0,129879,-129879
+2026-12-31,Evening,Wellhead,343350,0,343350
