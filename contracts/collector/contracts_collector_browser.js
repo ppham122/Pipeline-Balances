@@ -96,7 +96,7 @@ window.CC = (() => {
       else if (p && (m = l.match(/^K Qty - K : ([\d,]+)/))) p.q = +m[1].replace(/,/g, '');
       else if (p && (m = l.match(/Loc Purp Desc : (Receipt|Delivery) Location Loc : (\w+)/))) p[m[1][0]].push(m[2]);
     }
-    const flags = (/Affil Desc : (?!None)/.test(all) ? 'A' : '') + (/extension|extend|rollover|evergreen/i.test(all) ? 'E' : '');
+    const flags = (/Affil Desc : (?!None)/.test(all) ? 'A' : '') + (/shall have the right to extend/i.test(all) ? 'E' : '');
     return [id + get(/K Stat Desc: (\w)/), words(get(/Post Date : (\w+ \d+ \d+)/)), words(get(/K Beg Date : (\w+ \d+ \d+)/)), words(get(/K End Date : (\w+ \d+ \d+)/)), get(/Ngtd Rate Ind : (\w)/, 'N'),
       get(/K Holder Name: (.*)/).replace(/&/g, '+'), per.map((x) => x.d + ':' + x.q + ':' + x.R.join('+') + '>' + x.D.join('+')).join(';'), flags].join('|');
   }

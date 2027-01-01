@@ -34,11 +34,68 @@
 .cd-t .mut{color:var(--color-fg-muted);font-size:12px}
 .cd-note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:8px}
 .cd details{font-size:13px}.cd details summary{cursor:pointer}.cd details li{margin:6px 0;max-width:80ch}
+#tab-new,#tab-off{display:flex;flex-direction:column;gap:28px}#tab-new[hidden],#tab-off[hidden]{display:none}
+.cd-tabs{display:flex;gap:4px;border-bottom:1px solid var(--color-border-line);margin-top:14px}
+.cd-tabs button{font:inherit;color:var(--color-fg-muted);background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;margin-bottom:-1px;cursor:pointer}
+.cd-tabs button[aria-selected=true]{color:var(--color-fg);border-color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+#deals .cd-t td.pt{min-width:118px}#deals .cd-t td.w{min-width:100px}#deals .cd-t th,#deals .cd-t td{padding:7px 8px}
+.cd-t .new{display:inline-block;margin-left:6px;padding:0 6px;border-radius:99px;font-size:11px;border:1px solid var(--color-fg);line-height:16px}
 @media print{.cd-scroll{max-height:none}}
 </style>
 <div class="cd">
 <header id="top">
-<h1>REX and NGPL capacity drop-offs</h1>
+<h1>REX and NGPL deal tracker</h1>
+<p>Last checked <b data-draw="n-check">—</b>. The newest postings are from <b data-draw="n-day">—</b>: <b data-draw="n-n">—</b> for <b data-draw="n-q">—</b> Dth/d, not counting retail-choice and no-charge asset-manager releases.</p>
+<div class="cd-tabs" role="tablist"><button type="button" role="tab" id="t-new" aria-controls="tab-new" aria-selected="true">Picked up</button><button type="button" role="tab" id="t-off" aria-controls="tab-off" aria-selected="false">Dropping off</button></div>
+</header>
+
+<section id="tab-new" role="tabpanel" aria-labelledby="t-new">
+<div class="cd-tiles">
+<div class="cd-card" id="tile-clar"><div class="lab">Latest daily deal, Clarington to <span data-draw="n-cto">—</span></div><div class="num">$<span data-draw="n-crate" data-source="newest" data-field="clar_rate" data-row="0">—</span></div><div class="foot">per Dth-day. <span data-draw="n-cwho">—</span></div></div>
+<div class="cd-card" id="tile-big"><div class="lab">Largest deal posted <span data-draw="n-day">—</span></div><div class="num" data-draw="n-bq" data-source="newest" data-field="big_qty" data-row="0">—</div><div class="foot">Dth/d. <span data-draw="n-bwho">—</span></div></div>
+<div class="cd-card" id="tile-week"><div class="lab">Posted in the last 7 days</div><div class="num" data-draw="n-wk" data-source="newest" data-field="week_n" data-row="0">—</div><div class="foot"><span data-draw="n-wkd">—</span> daily, <span data-draw="n-wkm">—</span> month, <span data-draw="n-wkt">—</span> term</div></div>
+</div>
+<div id="deals">
+<h2>Who picked up what</h2>
+<div class="cd-filters">
+<label>Posted<select class="dash-select" id="g-when"><option value="">Since Oct 4</option><option value="30">Last 30 days</option><option value="7">Last 7 days</option></select></label>
+<label>Pipe<select class="dash-select" id="g-pipe"><option value="">Both</option><option>REX</option><option>NGPL</option></select></label>
+<label>Length<select class="dash-select" id="g-len"><option value="">All lengths</option><option value="Daily">Daily (up to 7 days)</option><option value="Month">Month (8 to 31 days)</option><option value="Term">Term (over 31 days)</option></select></label>
+<label>Type<select class="dash-select" id="g-type"><option value="">Firm and releases</option><option value="Firm">Firm from the pipe</option><option value="Release">Capacity release</option><option value="Asset manager">Asset-manager releases</option><option value="Retail choice">Retail-choice releases</option><option value="all">Everything</option></select></label>
+<label>Shipper<select class="dash-select" data-draw="g-ship" data-source="deals" aria-label="Shipper"></select></label>
+<label>Path<select class="dash-select" data-draw="g-path" data-source="deals" aria-label="Path"></select></label>
+<button type="button" id="g-reset">Reset</button>
+</div>
+<p class="sub"><b data-draw="g-n">—</b> deals, <b data-draw="g-q">—</b> Dth/d</p>
+<div class="cd-split">
+<div class="cd-card" id="price-chart" data-embeddable>
+<h2>What they paid, by posting day</h2>
+<p class="sub">Dollars per Dth-day of reserved capacity for the deals selected above. Bigger dots are bigger volumes.</p>
+<div class="cd-legend"><span><i data-c="0"></i>REX</span><span><i data-c="1"></i>NGPL</span></div>
+<div class="cd-rel" style="min-height:260px" data-draw="prices" data-source="deals"></div>
+</div>
+<div>
+<div class="cd-scroll" id="deals-table"><table class="cd-t" data-source="deals" data-row-key="id">
+<thead><tr><th data-field="posted">Posted</th><th data-field="pipe">Pipe</th><th data-field="company">Shipper</th><th data-field="receipts">From</th><th data-field="deliveries">To</th><th class="n" data-field="qty">Dth/d</th><th data-field="start">Start</th><th data-field="end">End</th><th class="n" data-field="rate_day">$/Dth-day</th><th data-field="basis">Price type</th><th class="n" data-field="total_usd">Est. total</th><th data-field="contract">Contract</th></tr></thead>
+<tbody data-draw="deals"></tbody></table></div>
+<p class="cd-note">Prices are the reservation charge only; fuel and usage charges are extra. NGPL posts its maximum rate unless it shows a discount or negotiated rate, so "Max rate" on NGPL is what the posting says, not proof of a bid. Est. total is price times volume over the whole term.</p>
+</div></div>
+</div>
+<details id="deal-notes"><summary>How deals are collected and what is left out</summary>
+<ul>
+<li>Each check reads the firm and capacity-release transaction pages on both pipes' public bulletin boards. Coverage starts October 4, 2026. NGPL posts most deals the day before they start.</li>
+<li>Park-and-loan deals are not included yet.</li>
+<li>Both pipes post rates by the month. For a deal inside one calendar month, the daily price is that rate divided by the days in the month, which turns REX's one-day deals into whole cents ($10.23 in December is $0.33). Longer deals use 12 months over 365 days.</li>
+<li>Where the rate differs between winter and summer, the price shown is the one on the start date. The estimated total uses both.</li>
+<li>Releases can sell above the pipe's maximum rate when the term is a year or less. Those are marked Above max.</li>
+<li>Asset-manager releases are usually posted at $0 because the payment sits in a private agreement. Retail-choice releases are set by utility programs and grouped by posting day. Both are hidden until you pick them under Type.</li>
+<li>Amended deals show the whole contract's dates and no estimated total.</li>
+<li>Three Ameren Missouri deals on NGPL (162089, 161246, 161244) would not open on NGPL's own site, so they have no details.</li>
+</ul></details>
+</section>
+
+<section id="tab-off" role="tabpanel" aria-labelledby="t-off" hidden>
+<header id="off-top">
 <p>In <b data-draw="k-month">—</b>, <b data-draw="k-tot">—</b> Dth/d of firm transport reaches the end of its contract term across the two pipes. The largest holder is <b data-draw="k-top">—</b> with <b data-draw="k-topq">—</b> Dth/d.</p>
 <p class="cd-note">Contract book as of <span data-draw="k-asof">—</span>. Storage, short-term deals under 25 days and zero-quantity contracts are left out of the totals.</p>
 </header>
@@ -96,14 +153,6 @@
 <tbody data-draw="moved"></tbody></table></div>
 </section>
 
-<section id="rates">
-<h2>What new REX capacity is going for</h2>
-<p class="sub">New and amended firm REX deals of 25 days or more posted since October, newest first. Rates are the posted monthly reservation charge.</p>
-<div class="cd-scroll"><table class="cd-t" data-source="rex_rates" data-row-key="line">
-<thead><tr><th data-field="posted">Posted</th><th data-field="company">Shipper</th><th data-field="start">Start</th><th data-field="end">End</th><th data-field="receipt_name">From</th><th data-field="delivery_name">To</th><th class="n" data-field="qty_dth_d">Dth/d</th><th class="n" data-field="rate_usd_dth_month">$/Dth-month</th><th class="n" data-field="max_rate_usd_dth_month">Max rate</th></tr></thead>
-<tbody data-draw="rates"></tbody></table></div>
-</section>
-
 <details id="notes"><summary>How this is built and what it leaves out</summary>
 <ul>
 <li>The starting point is each pipe's Index of Customers, the quarterly list of every firm contract, dated October 1, 2026. New, amended and renewed firm deals posted since then are added on top.</li>
@@ -112,10 +161,11 @@
 <li>REX lists the quantity in effect on October 1, so three seasonal contracts (Spire Missouri, CenterPoint Indiana North and Ameren Missouri) show zero.</li>
 <li>Three REX contracts are past their primary term but still in service and are not counted as drop-offs: Columbia Gas of Ohio, 35,000 Dth/d, and ConocoPhillips, 50,000 and 30,000.</li>
 <li>Where a contract's quantity changes over its life, the quantity shown is the one in its last period.</li>
-<li>Capacity release is not included, so a shipper here may already have released its space to someone else.</li>
+<li>Capacity release is not counted in this view, so a shipper here may already have released its space to someone else.</li>
 <li>A contract that ended in the last few days can still get a replacement posted, since the match looks three days past the end date.</li>
 <li>Path groupings on REX are ours, not official REX zones. NGPL groupings are its posted rate zones.</li>
 </ul></details>
+</section>
 </div>
 <script>
 const S = window.cdS = {month: null, pipe: '', ship: '', path: '', type: 't'};
@@ -271,11 +321,6 @@ dash.draw('moved', (el) => {
   body(el, d.status === 'ok' ? d.data.filter((x) => +x.to_other_shippers > 0).sort((a, b) => b.to_other_shippers - a.to_other_shippers) : null, 9,
     (x) => [td(day(x.drop_date), 'd'), td(x.pipe), td(x.company, 'w'), td(fmt(+x.qty), 'n'), td(fmt(+x.to_other_shippers), 'n'), td(x.replacement, 'pt'), td(few(x.receipts), 'pt'), td(few(x.deliveries), 'pt'), td(x.contract, 'd')], ck);
 });
-dash.draw('rates', (el) => {
-  const d = dash.data('rex_rates');
-  body(el, d.status === 'ok' ? d.data.filter((x) => +x.days >= 25).sort((a, b) => d3.descending(a.posted, b.posted) || b.qty_dth_d - a.qty_dth_d) : null, 9,
-    (x) => [td(day(x.posted), 'd'), td(x.company, 'w'), td(day(x.start), 'd'), td(day(x.end), 'd'), td(x.receipt_name, 'pt'), td(x.delivery_name, 'pt'), td(fmt(+x.qty_dth_d), 'n'), td((+x.rate_usd_dth_month).toFixed(2), 'n'), td((+x.max_rate_usd_dth_month).toFixed(2), 'n')], (x) => encodeURIComponent(x.line));
-});
 
 dash.draw('outcome', (el) => {
   const d = dash.data('outcome'); if (d.status !== 'ok') return fail(el, d);
@@ -293,4 +338,67 @@ dash.draw('outcome', (el) => {
       x0 += w; });
   });
 });
+
+// ---- Picked up ----
+const G = window.cdG = {when: '', pipe: '', len: '', type: '', ship: '', path: ''};
+const main = (r) => r.type === 'Firm' || r.type === 'Release';
+const near = (s, n) => d3.utcFormat('%Y-%m-%d')(d3.utcDay.offset(new Date(s), -n)), md = (s) => d3.utcFormat('%b %-d')(new Date(s)), price = (v) => (+v).toFixed(3).replace(/0$/, '');
+const tidy = (s) => (s || '').split(' + ').map((x) => x.replace(/ \((DEL|OT #\d+)\)/, '').replace(/^(.*)\/(REX|NGPL) /, '$1 ')).join(' + ');
+dash.calc('newest', {inputs: ['deals', 'checks'], title: 'Newest deals', description: 'Latest posting day, latest Clarington daily deal and the past week, without retail-choice and asset-manager releases',
+  fn: (deals, checks) => {
+    const D = deals.filter((r) => (r.type === 'Firm' || r.type === 'Release') && r.qty), last = D.reduce((a, r) => r.posted > a ? r.posted : a, ''), on = D.filter((r) => r.posted === last);
+    if (!on.length) return [];
+    const asof = checks.reduce((a, c) => c.date > a ? c.date : a, ''), from = new Date(new Date(asof).getTime() - 6 * 864e5).toISOString().slice(0, 10), wk = D.filter((r) => r.posted >= from);
+    const big = on.reduce((a, r) => +r.qty > +a.qty ? r : a), c = D.filter((r) => r.pipe === 'REX' && r.length === 'Daily' && /CLARINGTON/.test(r.receipts)).sort((a, b) => a.posted < b.posted ? 1 : a.posted > b.posted ? -1 : b.qty - a.qty)[0] || {};
+    return [{checked: asof, day: last, n: on.length, qty: on.reduce((t, r) => t + +r.qty, 0), big_qty: +big.qty, big_who: big.company, big_from: big.receipts, big_to: big.deliveries, big_pipe: big.pipe,
+      clar_rate: c.rate_day, clar_who: c.company, clar_to: c.deliveries, clar_qty: c.qty, clar_posted: c.posted, week_n: wk.length, week_daily: wk.filter((r) => r.length === 'Daily').length, week_month: wk.filter((r) => r.length === 'Month').length, week_term: wk.filter((r) => r.length === 'Term').length}];
+  }});
+const city = (s) => tidy(s).toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase());
+const NK = {check: (c) => day(c.checked), day: (c) => md(c.day), n: (c) => c.n + (c.n === 1 ? ' deal' : ' deals'), q: (c) => fmt(c.qty), cto: (c) => city(c.clar_to), crate: (c) => price(c.clar_rate), cwho: (c) => `${c.clar_who}, ${fmt(+c.clar_qty)} Dth/d, posted ${md(c.clar_posted)}`,
+  bq: (c) => fmt(c.big_qty), bwho: (c) => `${c.big_who} on ${c.big_pipe}`, wk: (c) => c.week_n, wkd: (c) => c.week_daily, wkm: (c) => c.week_month, wkt: (c) => c.week_term};
+for (const [k, f] of Object.entries(NK)) dash.draw('n-' + k, (el) => { const d = dash.data('newest'); el.textContent = d.status === 'ok' && d.data[0] ? f(d.data[0]) : '—'; });
+function dealsPicked(skip) {
+  const d = dash.data('deals'), n = dash.data('newest'); if (d.status !== 'ok') return null;
+  const from = G.when && n.status === 'ok' && n.data[0] ? near(n.data[0].checked, +G.when - 1) : '';
+  return d.data.filter((r) => (G.type === 'all' || (G.type ? r.type === G.type : main(r))) && r.posted >= from && (!G.pipe || r.pipe === G.pipe) && (!G.len || r.length === G.len)
+    && (skip === 'ship' || !G.ship || r.company === G.ship) && (skip === 'path' || !G.path || pathOf(r) === G.path));
+}
+function dealsAgain() { ['g-ship', 'g-path', 'g-n', 'g-q', 'prices', 'deals'].forEach((n) => dash.draw(n)); }
+const gs = ['when', 'pipe', 'len', 'type'];
+gs.forEach((k) => document.querySelectorAll('#g-' + k).forEach((s) => s.addEventListener('change', () => { G[k] = s.value; if (k === 'pipe') G.path = ''; dealsAgain(); })));
+document.querySelectorAll('#g-reset').forEach((b) => b.addEventListener('click', () => { Object.keys(G).forEach((k) => G[k] = ''); gs.forEach((k) => document.querySelectorAll('#g-' + k).forEach((s) => s.value = '')); dealsAgain(); }));
+[['g-ship', 'ship', 'All shippers', (r) => r.company], ['g-path', 'path', 'All paths', (r) => pathOf(r)]].forEach(([name, prop, all, get]) => dash.draw(name, (el) => {
+  const v = [...new Set((dealsPicked(prop) || []).map(get))].filter(Boolean).sort(d3.ascending);
+  if (G[prop] && !v.includes(G[prop])) v.unshift(G[prop]);
+  el.replaceChildren(new Option(all, ''), ...v.map((x) => new Option(x, x))); el.value = G[prop]; el.onchange = () => { G[prop] = el.value; dealsAgain(); };
+}));
+dash.draw('g-n', (el) => { const r = dealsPicked(); el.textContent = r ? fmt(r.length) : '—'; });
+dash.draw('g-q', (el) => { const r = dealsPicked(); el.textContent = r ? fmt(d3.sum(r, (x) => +x.qty)) : '—'; });
+dash.draw('deals', (el) => {
+  const r = dealsPicked(), ck = dash.data('checks'), last = ck.status === 'ok' && ck.data.length > 1 ? d3.max(ck.data, (c) => c.date) : null, sd = d3.utcFormat('%-m/%-d/%y'), dt = (s) => s ? sd(new Date(s)) : '';
+  body(el, r, 12, (x) => {
+    const who = td(x.company, 'w', [x.released_by && 'Released by ' + x.released_by, x.status !== 'New' && x.status, x.note].filter(Boolean).join('. '));
+    if (x.first_seen === last) { const b = document.createElement('span'); b.className = 'new'; b.textContent = 'New'; who.insertBefore(b, who.childNodes[1] || null); }
+    const has = x.rate_day !== null && x.rate_day !== '';
+    return [td(dt(x.posted), 'd'), td(x.pipe), who, td(few(tidy(x.receipts)), 'pt'), td(few(tidy(x.deliveries)), 'pt'), td(x.qty ? fmt(+x.qty) : '', 'n'), td(dt(x.start), 'd'), td(dt(x.end), 'd', x.days ? fmt(+x.days) + (+x.days === 1 ? ' day' : ' days') : ''),
+      td(has ? (+x.rate_day).toFixed(3) : '', 'n', x.rate_month !== null && x.rate_month !== '' ? price(x.rate_month) + '/month' : ''), td(x.basis, 'w', x.max_month && !/^Max|No charge/.test(x.basis) ? 'Max ' + price(x.max_month) + '/month' : ''),
+      td(x.total_usd ? '$' + fmt(+x.total_usd) : '', 'n'), td(x.contract, 'd')];
+  }, (x) => encodeURIComponent(x.id));
+});
+dash.draw('prices', (el) => {
+  const all = dealsPicked(); if (!all) return fail(el, dash.data('deals'));
+  el.replaceChildren(); const r = all.filter((x) => +x.rate_day > 0 && x.status !== 'Amended').sort((a, b) => b.qty - a.qty);
+  if (!r.length) { el.textContent = 'No priced deals match these filters.'; return; }
+  const W = el.clientWidth, H = 260, x = d3.scaleUtc(d3.extent(r, (d) => new Date(d.posted)).map((d, i) => d3.utcDay.offset(d, i ? 1 : -1)), [40, W - 12]), y = d3.scaleLinear([0, d3.max(r, (d) => +d.rate_day) * 1.06], [H - 26, 12]).nice(5), z = d3.scaleSqrt([0, d3.max(r, (d) => +d.qty)], [0, 13]), t = tip(el);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Price per Dth-day of each selected deal by the day it was posted');
+  y.ticks(5).forEach((v) => { svg.append('line').attr('x1', 40).attr('x2', W - 12).attr('y1', y(v)).attr('y2', y(v)).style('stroke', v ? 'var(--color-border-line)' : 'var(--cds-chart-axis)'); svg.append('text').attr('x', 34).attr('y', y(v) + 4).attr('text-anchor', 'end').text('$' + v.toFixed(2)); });
+  x.ticks(Math.min(8, Math.floor(W / 90))).filter((d) => !d.getUTCHours() && x(d) < W - 26).forEach((d) => svg.append('text').attr('x', x(d)).attr('y', H - 8).attr('text-anchor', 'middle').text(d3.utcFormat('%b %-d')(d)));
+  r.forEach((d) => svg.append('circle').attr('cx', x(new Date(d.posted))).attr('cy', y(+d.rate_day)).attr('r', Math.max(4, z(+d.qty))).style('fill', C[d.pipe]).style('fill-opacity', .6).style('stroke', 'var(--color-panel)').style('stroke-width', 1)
+    .on('pointermove', (ev) => t.show(ev, [`${d.company}, $${(+d.rate_day).toFixed(3)}/Dth-day`, `${fmt(+d.qty)} Dth/d, ${md(d.start)} to ${day(d.end)}`, `${few(tidy(d.receipts))} to ${few(tidy(d.deliveries))}`, `Posted ${md(d.posted)}, contract ${d.contract}`])).on('pointerleave', t.hide));
+});
+const tabs = ['new', 'off'];
+document.querySelectorAll('.cd-tabs button').forEach((b) => b.addEventListener('click', () => {
+  tabs.forEach((n) => { const on = b.id === 't-' + n; document.querySelectorAll('#t-' + n).forEach((e) => e.setAttribute('aria-selected', on)); document.querySelectorAll('#tab-' + n).forEach((e) => e.hidden = !on); });
+  if (b.id === 't-off') { again(); dash.draw('outcome'); } else dealsAgain();
+}));
 </script>

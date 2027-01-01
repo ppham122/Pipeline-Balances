@@ -36,7 +36,7 @@ Raw Sabine links are in meters.csv. Daily spot series https://www.eia.gov/dnav/n
 |---|---|
 | `rex/` | Rockies Express (Tallgrass EBB): browser collector, build scripts, parsed CSVs, 90-day history, dashboard page |
 | `ngpl/` | NGPL (Kinder Morgan EBB): browser collector, build script, CSVs, raw pulls, segment map geometry, dashboard page |
-| `contracts/` | REX and NGPL firm contracts: which shipper's capacity drops off, when, how much, and who replaced it |
+| `contracts/` | REX and NGPL deal tracker: who picks up capacity, from where to where, volume, dates and price (checked daily), plus whose contracts drop off and who replaced them |
 | `study/` | Midwest points and constraints review page and its geo data |
 | `HANDOFF.md` | Full technical handoff for both pipes: data sources, scraping method, file formats, how to refresh |
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build the REX and NGPL contract drop-off tables from contracts/raw.
 
+Includes firm deals added by daily checks in raw/daily.
 Output (contracts/data): contracts.csv, dropoffs.csv, rex_rates.csv, summary.json
 Run: python3 contracts/build.py [YYYY-MM-DD]   (as-of date, default = pull date)
 """
@@ -15,13 +16,20 @@ def newest(stem): return max(p.name for p in RAW.glob(stem + '_2*.txt'))
 F = {n: newest(n) for n in ('rex_ioc', 'rex_ioc_points', 'rex_firm_trans', 'ngpl_ioc', 'ngpl_firm_trans')}
 PULL, IOC = date.fromisoformat(F['rex_firm_trans'][-14:-4]), date.fromisoformat(F['rex_ioc'][-14:-4])
 IOC_SRC = f'Index of customers {IOC:%-m/%-d/%Y}'
-ASOF = date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else PULL
+DAILY = sorted((RAW / 'daily').glob('2*.txt'))       # one file per daily check, see deals.py
+ASOF = date.fromisoformat(sys.argv[1] if len(sys.argv) > 1 else DAILY[-1].stem if DAILY else str(PULL))
 SHORT = 25          # deals shorter than this many days are daily/weekly business
 NEAR = 3            # a replacement must start within this many days of the expiry
 
 def d6(s): return date(2000 + int(s[4:]), int(s[:2]), int(s[2:4]))
 def d10(s): return date(int(s[6:]), int(s[:2]), int(s[3:5]))
 def lines(n): return (RAW / n).read_text().strip('\n').split('\n')
+def firm(pipe, n):
+    """Baseline firm postings plus the ones the daily checks added (the checks overlap, so each posting counts once)."""
+    seen = {}
+    for l in lines(n) + [l[3:] for f in DAILY for l in f.read_text().strip().split('\n') if l.startswith(pipe + '|')]:
+        seen.setdefault(l.split('|', 1)[0] + '|' + l.split('|')[1], l)
+    return list(seen.values())
 
 ALIAS = {
  'MIECO LLC': 'MIECO', 'MIECO, INC.': 'MIECO',
@@ -42,6 +50,7 @@ SHORT_NAME = {
  'CENTERPOINT ENERGY RESOURCES CORP.': 'CenterPoint Energy Resources', 'JPMORGAN CHASE BANK, N.A.': 'JPMorgan Chase',
  'GREEN PLAINS TRADE GROUP LLC (DBA GREEN PLAINS ENERGY SVCS)': 'Green Plains', 'LNG INDY, LLC d/b/a KINETREX ENERGY': 'Kinetrex Energy',
  'JANE STREET ENERGY MARKETING, LLC ("JSEM")': 'Jane Street', 'J. ARON & COMPANY LLC': 'J. Aron', 'GLENCORE ENERGY USA LLC': 'Glencore Energy USA', 'PROMAN USA MARKETING LLC': 'Proman USA Marketing',
+ 'EIF KC LANDFILL GAS, LLC': 'EIF KC Landfill Gas', 'J.P. MORGAN VENTURES ENERGY CORPORATION': 'JP Morgan Ventures',
  'GLENCORE, LTD.': 'Glencore Ltd.', 'CONOCOPHILLIPS COMPANY': 'ConocoPhillips',
  'KANSAS GAS SERVICE, A DIVISION OF ONE GAS, INC.': 'Kansas Gas Service', 'TOTALENERGIES GAS & POWER NORTH AMERICA, INC.': 'TotalEnergies',
  'OKLAHOMA NATURAL GAS COMPANY, A DIVISION OF ONE GAS, INC.': 'Oklahoma Natural Gas', 'NEXTERA ENERGY MARKETING, LLC': 'NextEra Energy Marketing',
@@ -116,7 +125,7 @@ n_ioc = Counter(k['pipe'] for k in book)
 
 # ---- firm transactional reports -------------------------------------------
 rates, changes = [], {}
-for l in lines(F['rex_firm_trans']):
+for l in firm('RF', F['rex_firm_trans']):
     kk, ship, b, e, q, neg, st, rows = l.split('|')
     c, post = kk.split('/', 1); rw = [x.split(',') for x in rows.split(';')]
     R, D = defaultdict(int), defaultdict(int)
@@ -139,7 +148,7 @@ for l in lines(F['rex_firm_trans']):
 
 unreadable = []
 T = defaultdict(list)
-for l in lines(F['ngpl_firm_trans']):
+for l in firm('NF', F['ngpl_firm_trans']):
     f = l.split('|')
     if f[1] == '?': unreadable.append(f[0][:-1]); continue
     T[f[0][:-2]].append((d6(f[1]), f[0][-1], f))
