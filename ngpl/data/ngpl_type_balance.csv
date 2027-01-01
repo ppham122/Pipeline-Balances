@@ -1943,3 +1943,15 @@ gas_day,cycle,point_type,receipts_dth,deliveries_dth,net_dth
 2027-01-01,Evening,Renewable gas,3595,0,3595
 2027-01-01,Evening,Storage field,0,117990,-117990
 2027-01-01,Evening,Wellhead,362027,0,362027
+2027-01-01,ID1,Citygate / virtual (CDP),35058,2645390,-2610332
+2027-01-01,ID1,End user,0,96,-96
+2027-01-01,ID1,Gathering,118718,4257,114461
+2027-01-01,ID1,LDC (utility),0,66920,-66920
+2027-01-01,ID1,LNG export,0,880870,-880870
+2027-01-01,ID1,Other,0,3500,-3500
+2027-01-01,ID1,Pipeline interconnect,4861000,1675926,3185074
+2027-01-01,ID1,Power plant,0,496465,-496465
+2027-01-01,ID1,Processing plant,144204,0,144204
+2027-01-01,ID1,Renewable gas,3595,0,3595
+2027-01-01,ID1,Storage field,0,153298,-153298
+2027-01-01,ID1,Wellhead,361268,0,361268
