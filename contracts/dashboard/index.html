@@ -1,0 +1,404 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.cd{display:flex;flex-direction:column;gap:28px}
+.cd h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0 0 6px;line-height:1.2}
+.cd h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 4px}
+.cd p{margin:0;max-width:78ch}
+.cd .sub{color:var(--color-fg-muted);margin-bottom:12px}
+.cd-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.cd-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.cd-tiles .lab{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.cd-tiles .num{font-family:var(--font-anthropic-serif);font-size:30px;line-height:1.25;font-variant-numeric:tabular-nums}
+.cd-tiles .foot{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.cd-rel{position:relative;min-height:60px}
+.cd-rel svg{display:block;width:100%}
+.cd-rel svg text{font-family:var(--font-anthropic-sans);font-size:11px;fill:var(--cds-text-secondary)}
+.cd-rel svg .val{fill:var(--color-fg)}
+.cd-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:8px 10px;font-size:12px;line-height:1.45;max-width:260px;z-index:5;opacity:0}
+.cd-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-bottom:8px}
+.cd-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.cd-filters{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:end;margin:8px 0 14px}
+.cd-filters label{display:flex;flex-direction:column;gap:3px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);min-width:0}
+.cd-filters select{max-width:230px}
+.cd-filters button{font:inherit;font-size:var(--cds-font-size-body);color:var(--color-fg);background:transparent;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:5px 12px;cursor:pointer}
+.cd-split{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.cd-scroll{overflow:auto;max-height:520px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius)}
+.cd-t{border-collapse:collapse;width:100%;font-size:13px}
+.cd-t th{position:sticky;top:0;background:var(--color-panel);text-align:left;font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);font-size:12px;white-space:nowrap;z-index:1}
+.cd-t th,.cd-t td{padding:7px 10px;border-bottom:1px solid var(--color-border-line);vertical-align:top}
+.cd-t td.n,.cd-t th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cd-t td.d{white-space:nowrap;font-variant-numeric:tabular-nums}
+.cd-t td.pt{min-width:150px;font-size:12px}
+.cd-t td.w{min-width:130px}
+.cd-t .mut{color:var(--color-fg-muted);font-size:12px}
+.cd-note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:8px}
+.cd details{font-size:13px}.cd details summary{cursor:pointer}.cd details li{margin:6px 0;max-width:80ch}
+#tab-new,#tab-off{display:flex;flex-direction:column;gap:28px}#tab-new[hidden],#tab-off[hidden]{display:none}
+.cd-tabs{display:flex;gap:4px;border-bottom:1px solid var(--color-border-line);margin-top:14px}
+.cd-tabs button{font:inherit;color:var(--color-fg-muted);background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;margin-bottom:-1px;cursor:pointer}
+.cd-tabs button[aria-selected=true]{color:var(--color-fg);border-color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+#deals .cd-t td.pt{min-width:118px}#deals .cd-t td.w{min-width:100px}#deals .cd-t th,#deals .cd-t td{padding:7px 8px}
+.cd-t .new{display:inline-block;margin-left:6px;padding:0 6px;border-radius:99px;font-size:11px;border:1px solid var(--color-fg);line-height:16px}
+@media print{.cd-scroll{max-height:none}}
+</style>
+<div class="cd">
+<header id="top">
+<h1>REX and NGPL deal tracker</h1>
+<p>Last checked <b data-draw="n-check">—</b>. The newest postings are from <b data-draw="n-day">—</b>: <b data-draw="n-n">—</b> for <b data-draw="n-q">—</b> Dth/d, not counting retail-choice and no-charge asset-manager releases.</p>
+<div class="cd-tabs" role="tablist"><button type="button" role="tab" id="t-new" aria-controls="tab-new" aria-selected="true">Picked up</button><button type="button" role="tab" id="t-off" aria-controls="tab-off" aria-selected="false">Dropping off</button></div>
+</header>
+
+<section id="tab-new" role="tabpanel" aria-labelledby="t-new">
+<div class="cd-tiles">
+<div class="cd-card" id="tile-clar"><div class="lab">Latest daily deal, Clarington to <span data-draw="n-cto">—</span></div><div class="num">$<span data-draw="n-crate" data-source="newest" data-field="clar_rate" data-row="0">—</span></div><div class="foot">per Dth-day. <span data-draw="n-cwho">—</span></div></div>
+<div class="cd-card" id="tile-big"><div class="lab">Largest deal posted <span data-draw="n-day">—</span></div><div class="num" data-draw="n-bq" data-source="newest" data-field="big_qty" data-row="0">—</div><div class="foot">Dth/d. <span data-draw="n-bwho">—</span></div></div>
+<div class="cd-card" id="tile-week"><div class="lab">Posted in the last 7 days</div><div class="num" data-draw="n-wk" data-source="newest" data-field="week_n" data-row="0">—</div><div class="foot"><span data-draw="n-wkd">—</span> daily, <span data-draw="n-wkm">—</span> month, <span data-draw="n-wkt">—</span> term</div></div>
+</div>
+<div id="deals">
+<h2>Who picked up what</h2>
+<div class="cd-filters">
+<label>Posted<select class="dash-select" id="g-when"><option value="">Since Oct 4</option><option value="30">Last 30 days</option><option value="7">Last 7 days</option></select></label>
+<label>Pipe<select class="dash-select" id="g-pipe"><option value="">Both</option><option>REX</option><option>NGPL</option></select></label>
+<label>Length<select class="dash-select" id="g-len"><option value="">All lengths</option><option value="Daily">Daily (up to 7 days)</option><option value="Month">Month (8 to 31 days)</option><option value="Term">Term (over 31 days)</option></select></label>
+<label>Type<select class="dash-select" id="g-type"><option value="">Firm and releases</option><option value="Firm">Firm from the pipe</option><option value="Release">Capacity release</option><option value="Asset manager">Asset-manager releases</option><option value="Retail choice">Retail-choice releases</option><option value="all">Everything</option></select></label>
+<label>Shipper<select class="dash-select" data-draw="g-ship" data-source="deals" aria-label="Shipper"></select></label>
+<label>Path<select class="dash-select" data-draw="g-path" data-source="deals" aria-label="Path"></select></label>
+<button type="button" id="g-reset">Reset</button>
+</div>
+<p class="sub"><b data-draw="g-n">—</b> deals, <b data-draw="g-q">—</b> Dth/d</p>
+<div class="cd-split">
+<div class="cd-card" id="price-chart" data-embeddable>
+<h2>What they paid, by posting day</h2>
+<p class="sub">Dollars per Dth-day of reserved capacity for the deals selected above. Bigger dots are bigger volumes.</p>
+<div class="cd-legend"><span><i data-c="0"></i>REX</span><span><i data-c="1"></i>NGPL</span></div>
+<div class="cd-rel" style="min-height:260px" data-draw="prices" data-source="deals"></div>
+</div>
+<div>
+<div class="cd-scroll" id="deals-table"><table class="cd-t" data-source="deals" data-row-key="id">
+<thead><tr><th data-field="posted">Posted</th><th data-field="pipe">Pipe</th><th data-field="company">Shipper</th><th data-field="receipts">From</th><th data-field="deliveries">To</th><th class="n" data-field="qty">Dth/d</th><th data-field="start">Start</th><th data-field="end">End</th><th class="n" data-field="rate_day">$/Dth-day</th><th data-field="basis">Price type</th><th class="n" data-field="total_usd">Est. total</th><th data-field="contract">Contract</th></tr></thead>
+<tbody data-draw="deals"></tbody></table></div>
+<p class="cd-note">Prices are the reservation charge only; fuel and usage charges are extra. NGPL posts its maximum rate unless it shows a discount or negotiated rate, so "Max rate" on NGPL is what the posting says, not proof of a bid. Est. total is price times volume over the whole term.</p>
+</div></div>
+</div>
+<details id="deal-notes"><summary>How deals are collected and what is left out</summary>
+<ul>
+<li>Each check reads the firm and capacity-release transaction pages on both pipes' public bulletin boards. Coverage starts October 4, 2026. NGPL posts most deals the day before they start.</li>
+<li>Park-and-loan deals are not included yet.</li>
+<li>Both pipes post rates by the month. For a deal inside one calendar month, the daily price is that rate divided by the days in the month, which turns REX's one-day deals into whole cents ($10.23 in December is $0.33). Longer deals use 12 months over 365 days.</li>
+<li>Where the rate differs between winter and summer, the price shown is the one on the start date. The estimated total uses both.</li>
+<li>Releases can sell above the pipe's maximum rate when the term is a year or less. Those are marked Above max.</li>
+<li>Asset-manager releases are usually posted at $0 because the payment sits in a private agreement. Retail-choice releases are set by utility programs and grouped by posting day. Both are hidden until you pick them under Type.</li>
+<li>Amended deals show the whole contract's dates and no estimated total.</li>
+<li>Three Ameren Missouri deals on NGPL (162089, 161246, 161244) would not open on NGPL's own site, so they have no details.</li>
+</ul></details>
+</section>
+
+<section id="tab-off" role="tabpanel" aria-labelledby="t-off" hidden>
+<header id="off-top">
+<p>In <b data-draw="k-month">—</b>, <b data-draw="k-tot">—</b> Dth/d of firm transport reaches the end of its contract term across the two pipes. The largest holder is <b data-draw="k-top">—</b> with <b data-draw="k-topq">—</b> Dth/d.</p>
+<p class="cd-note">Contract book as of <span data-draw="k-asof">—</span>. Storage, short-term deals under 25 days and zero-quantity contracts are left out of the totals.</p>
+</header>
+
+<section class="cd-tiles" id="headline">
+<div class="cd-card" id="tile-rex"><div class="lab">REX, dropping in <span data-draw="k-month">—</span></div><div class="num" data-draw="k-rex" data-source="cliff" data-field="rex" data-row="0">—</div><div class="foot">Dth/d on <span data-draw="k-rexn">—</span> contracts</div></div>
+<div class="cd-card" id="tile-ngpl"><div class="lab">NGPL, dropping in <span data-draw="k-month">—</span></div><div class="num" data-draw="k-ngpl" data-source="cliff" data-field="ngpl" data-row="0">—</div><div class="foot">Dth/d on <span data-draw="k-ngpln">—</span> contracts</div></div>
+<div class="cd-card" id="tile-next"><div class="lab">Next up: <span data-draw="k-next">—</span></div><div class="num" data-draw="k-nextq" data-source="cliff" data-field="next_qty" data-row="0">—</div><div class="foot">Dth/d: <span data-draw="k-nextr">—</span> REX, <span data-draw="k-nextg">—</span> NGPL</div></div>
+<div class="cd-card" id="tile-open"><div class="lab">Expired since Oct 1, no replacement posted</div><div class="num" data-draw="k-open" data-source="cliff" data-field="open_qty" data-row="0">—</div><div class="foot">Dth/d: <span data-draw="k-openr">—</span> REX, <span data-draw="k-openg">—</span> NGPL</div></div>
+</section>
+
+<section class="cd-card" id="by-month" data-embeddable>
+<h2>Capacity dropping off by month</h2>
+<p class="sub">Dth/d of firm transport, by the month the contract ends. Faded months have already passed. Click a bar to list its contracts below.</p>
+<div class="cd-rel" style="min-height:300px" data-draw="months" data-source="months"></div>
+</section>
+
+<section id="explore">
+<h2>Who holds it</h2>
+<div class="cd-filters">
+<label>Month<select class="dash-select" data-draw="f-month" data-source="months" aria-label="Month"></select></label>
+<label>Pipe<select class="dash-select" id="f-pipe"><option value="">Both</option><option>REX</option><option>NGPL</option></select></label>
+<label>Shipper<select class="dash-select" data-draw="f-ship" data-source="dropoffs" aria-label="Shipper"></select></label>
+<label>Path<select class="dash-select" data-draw="f-path" data-source="dropoffs" aria-label="Path"></select></label>
+<label>Type<select class="dash-select" id="f-type"><option value="t">Firm transport</option><option value="s">Storage (Dth stored)</option><option value="d">Short-term deals</option></select></label>
+<button type="button" id="f-reset">Reset</button>
+</div>
+<p class="sub"><b data-draw="sel-n">—</b> contracts, <b data-draw="sel-q">—</b> <span data-draw="sel-u">—</span></p>
+<div class="cd-split">
+<div class="cd-card" id="shippers" data-embeddable>
+<h2>Largest shippers in this selection</h2>
+<div class="cd-legend"><span><i data-c="0"></i>REX</span><span><i data-c="1"></i>NGPL</span></div>
+<div class="cd-rel" data-draw="ships" data-source="dropoffs"></div>
+</div>
+<div>
+<div class="cd-scroll" id="contracts-table"><table class="cd-t" data-source="dropoffs" data-row-key="contract,drop_date">
+<thead><tr><th data-field="drop_date">Last day</th><th data-field="pipe">Pipe</th><th data-field="company">Shipper</th><th class="n" data-field="qty">Quantity</th><th data-field="receipts">From</th><th data-field="deliveries">To</th><th data-field="status">What happened</th><th class="n" data-field="rex_rate_usd_dth_month">REX rate, $/Dth-mo</th><th data-field="contract">Contract</th></tr></thead>
+<tbody data-draw="rows"></tbody></table></div>
+<p class="cd-note">REX rates show only for deals signed since October, because the contract list carries no rates. "Not renewed yet" is normal before the end date: both pipes post a renewal only about when its new term starts.</p>
+</div></div>
+</section>
+
+<section class="cd-card" id="outcome" data-embeddable>
+<h2>What happened to capacity that already expired</h2>
+<p class="sub">Firm transport whose term ended since October 1, matched to new deals on a shared receipt and delivery point that start within three days.</p>
+<div class="cd-legend"><span><i data-c="2"></i>Kept by the same shipper</span><span><i data-c="3"></i>Same path signed by another shipper</span><span><i data-c="m"></i>No replacement posted</span><span><i data-c="u"></i>Unclear</span></div>
+<div class="cd-rel" style="min-height:130px" data-draw="outcome" data-source="outcome"></div>
+</section>
+
+<section id="moved">
+<h2>Paths that moved to another shipper</h2>
+<p class="sub">Who had it, and who signed the same path when it ended. The pipes do not link the two deals, so each match is our inference from the points and dates.</p>
+<div class="cd-scroll"><table class="cd-t" data-source="dropoffs" data-row-key="contract,drop_date">
+<thead><tr><th data-field="drop_date">Last day</th><th data-field="pipe">Pipe</th><th data-field="company">Had it</th><th class="n" data-field="qty">Dropped</th><th class="n" data-field="to_other_shippers">Moved</th><th data-field="replacement">Who signed it</th><th data-field="receipts">From</th><th data-field="deliveries">To</th><th data-field="contract">Contract</th></tr></thead>
+<tbody data-draw="moved"></tbody></table></div>
+</section>
+
+<details id="notes"><summary>How this is built and what it leaves out</summary>
+<ul>
+<li>The starting point is each pipe's Index of Customers, the quarterly list of every firm contract, dated October 1, 2026. New, amended and renewed firm deals posted since then are added on top.</li>
+<li>The pipes keep about 90 days of transactions online, so NGPL deals posted October 1 to 3 are not covered. The next Index of Customers will close that gap.</li>
+<li>Three Ameren Missouri deals on NGPL (162089, 161246, 161244) would not open on NGPL's own site, so the 60,000 Dth/d that Ameren had ending October 31 is marked Unclear.</li>
+<li>REX lists the quantity in effect on October 1, so three seasonal contracts (Spire Missouri, CenterPoint Indiana North and Ameren Missouri) show zero.</li>
+<li>Three REX contracts are past their primary term but still in service and are not counted as drop-offs: Columbia Gas of Ohio, 35,000 Dth/d, and ConocoPhillips, 50,000 and 30,000.</li>
+<li>Where a contract's quantity changes over its life, the quantity shown is the one in its last period.</li>
+<li>Capacity release is not counted in this view, so a shipper here may already have released its space to someone else.</li>
+<li>A contract that ended in the last few days can still get a replacement posted, since the match looks three days past the end date.</li>
+<li>Path groupings on REX are ours, not official REX zones. NGPL groupings are its posted rate zones.</li>
+</ul></details>
+</section>
+</div>
+<script>
+const S = window.cdS = {month: null, pipe: '', ship: '', path: '', type: 't'};
+const fmt = d3.format(','), day = (s) => d3.utcFormat('%b %-d, %Y')(new Date(s)), mon = (m) => d3.utcFormat('%B %Y')(new Date(m + '-01'));
+const C = {REX: dash.colors[0], NGPL: dash.colors[1], keep: dash.colors[2], other: dash.colors[3], none: 'var(--cds-chart-muted)', unclear: 'var(--color-border-line)'};
+document.querySelectorAll('.cd-legend i').forEach((i) => { const c = i.dataset.c; i.style.background = c === 'm' ? C.none : c === 'u' ? C.unclear : dash.colors[+c]; });
+
+dash.calc('months', {inputs: ['dropoffs', 'pull'], title: 'Drop-offs by month', description: 'Firm transport contracts of 25 days or more, summed by pipe and the month they end',
+  fn: (dropoffs, pull) => {
+    const out = {};
+    for (const r of dropoffs) {
+      if (['Storage contract', 'Short-term deal', 'Zero quantity', 'Extended'].includes(r.status)) continue;
+      const m = r.drop_date.slice(0, 7), o = out[m] = out[m] || {month: m, rex: 0, ngpl: 0, rex_n: 0, ngpl_n: 0, passed: m < pull[0].asof.slice(0, 7)}, p = r.pipe.toLowerCase();
+      o[p] += Number(r.qty); o[p + '_n'] += 1;
+    }
+    return Object.values(out).sort((a, b) => a.month < b.month ? -1 : 1);
+  }});
+dash.calc('cliff', {inputs: ['months', 'dropoffs', 'pull'], title: 'Headline figures', description: 'The biggest coming month in the next 12, the next month with a drop-off, and expired capacity with no replacement posted',
+  fn: (months, dropoffs, pull) => {
+    const up = months.filter((m) => !m.passed), year = up.slice(0, 12), t = (m) => m.rex + m.ngpl;
+    if (!up.length) return [];
+    const big = year.reduce((a, b) => t(b) > t(a) ? b : a), next = up[0], by = {};
+    for (const r of dropoffs) if (r.status === 'Coming up' && r.drop_date.startsWith(big.month)) by[r.company] = (by[r.company] || 0) + Number(r.qty);
+    const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0];
+    const open = (p) => dropoffs.filter((r) => r.pipe === p && r.unreplaced && r.status !== 'Unclear').reduce((s, r) => s + Number(r.unreplaced), 0);
+    return [{month: big.month, total: t(big), rex: big.rex, rex_n: big.rex_n, ngpl: big.ngpl, ngpl_n: big.ngpl_n, top: top[0], top_qty: top[1],
+      next_month: next.month, next_qty: t(next), next_rex: next.rex, next_ngpl: next.ngpl, open_qty: open('REX') + open('NGPL'), open_rex: open('REX'), open_ngpl: open('NGPL'), asof: pull[0].asof}];
+  }});
+dash.calc('outcome', {inputs: ['dropoffs'], title: 'What happened to expired capacity', description: 'Dth/d of expired firm transport by what the postings show since',
+  fn: (dropoffs) => ['REX', 'NGPL'].map((p) => {
+    const o = {pipe: p, kept: 0, other: 0, none: 0, unclear: 0};
+    for (const r of dropoffs) {
+      if (r.pipe !== p) continue;
+      if (r.status === 'Unclear') o.unclear += Number(r.qty);
+      else if (r.unreplaced !== null && r.unreplaced !== '') { o.kept += Number(r.kept_by_shipper); o.other += Number(r.to_other_shippers); o.none += Number(r.unreplaced); }
+    }
+    return o;
+  })});
+
+const K = {month: (c) => mon(c.month), tot: (c) => fmt(c.total), top: (c) => c.top, topq: (c) => fmt(c.top_qty), asof: (c) => day(c.asof), rex: (c) => fmt(c.rex), rexn: (c) => c.rex_n, ngpl: (c) => fmt(c.ngpl), ngpln: (c) => c.ngpl_n,
+  next: (c) => mon(c.next_month), nextq: (c) => fmt(c.next_qty), nextr: (c) => fmt(c.next_rex), nextg: (c) => fmt(c.next_ngpl), open: (c) => fmt(c.open_qty), openr: (c) => fmt(c.open_rex), openg: (c) => fmt(c.open_ngpl)};
+for (const [k, f] of Object.entries(K)) dash.draw('k-' + k, (el) => { const d = dash.data('cliff'); el.textContent = d.status === 'ok' && d.data[0] ? f(d.data[0]) : '—'; });
+
+const LABEL = {'Coming up': 'Not renewed yet', 'No match posted': 'No replacement posted', 'Path sold to others': 'Signed by another shipper'};
+const pathOf = (r) => r.receipt_area ? r.pipe + ': ' + r.receipt_area + ' to ' + r.delivery_area : '';
+const typeOf = (r) => r.status === 'Storage contract' ? 's' : r.status === 'Short-term deal' ? 'd' : r.status === 'Zero quantity' ? 'z' : 't';
+function month() { if (S.month !== null) return S.month; const c = dash.data('cliff'); return c.status === 'ok' && c.data[0] ? c.data[0].month : ''; }
+function picked(skip) {
+  const d = dash.data('dropoffs'); if (d.status !== 'ok') return null;
+  const m = month(), last = m === 'up' ? dash.data('pull').data[0]?.asof : null;
+  return d.data.filter((r) => r.status !== 'Extended' && typeOf(r) === S.type && (!m || (last ? r.drop_date >= last : r.drop_date.startsWith(m))) && (!S.pipe || r.pipe === S.pipe)
+    && (skip === 'ship' || !S.ship || r.company === S.ship) && (skip === 'path' || !S.path || pathOf(r) === S.path));
+}
+function again() { ['f-month', 'f-ship', 'f-path', 'ships', 'rows', 'sel-n', 'sel-q', 'sel-u', 'months'].forEach((n) => dash.draw(n)); }
+window.cdAgain = again;
+const pipeSel = document.querySelectorAll('#f-pipe'), typeSel = document.querySelectorAll('#f-type');
+pipeSel.forEach((s) => s.addEventListener('change', () => { S.pipe = s.value; S.path = ''; again(); }));
+typeSel.forEach((s) => s.addEventListener('change', () => { S.type = s.value; S.path = ''; S.ship = ''; if (S.type !== 't') S.month = ''; again(); }));
+document.querySelectorAll('#f-reset').forEach((b) => b.addEventListener('click', () => { Object.assign(S, {month: null, pipe: '', ship: '', path: '', type: 't'}); pipeSel.forEach((s) => s.value = ''); typeSel.forEach((s) => s.value = 't'); again(); }));
+
+dash.draw('f-month', (el) => {
+  const d = dash.data('months');
+  el.replaceChildren(new Option('All, past and future', ''), new Option('All still to come', 'up'), ...(d.status === 'ok' ? d.data : []).map((m) => new Option(mon(m.month) + (m.passed ? ' (passed)' : ''), m.month)));
+  el.value = month(); el.onchange = () => { S.month = el.value; S.ship = S.path = ''; again(); };
+});
+function choices(name, skip, all, get, prop) {
+  dash.draw(name, (el) => {
+    const r = picked(skip) || [], v = [...new Set(r.map(get))].filter(Boolean).sort(d3.ascending);
+    if (S[prop] && !v.includes(S[prop])) v.unshift(S[prop]);
+    el.replaceChildren(new Option(all, ''), ...v.map((x) => new Option(x, x))); el.value = S[prop];
+    el.onchange = () => { S[prop] = el.value; again(); };
+  });
+}
+choices('f-ship', 'ship', 'All shippers', (r) => r.company, 'ship');
+choices('f-path', 'path', 'All paths', pathOf, 'path');
+dash.draw('sel-n', (el) => { const r = picked(); el.textContent = r ? fmt(r.length) : '—'; });
+dash.draw('sel-q', (el) => { const r = picked(); el.textContent = r ? fmt(d3.sum(r, (x) => +x.qty)) : '—'; });
+dash.draw('sel-u', (el) => { el.textContent = S.type === 's' ? 'Dth, mixing storage volume and daily rights' : 'Dth/d'; });
+
+function tip(box) {
+  const t = document.createElement('div'); t.className = 'cd-tip'; box.append(t);
+  return {show(ev, lines) {
+    t.replaceChildren(...lines.map((l, i) => { const e = document.createElement('div'); e.textContent = l; if (!i) e.style.fontWeight = 600; return e; }));
+    const b = box.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top;
+    t.style.left = Math.max(0, Math.min(x + 12, b.width - t.offsetWidth)) + 'px'; t.style.top = Math.max(0, y - t.offsetHeight - 10) + 'px'; t.style.opacity = 1;
+  }, hide() { t.style.opacity = 0; }};
+}
+const short = (v) => v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : v >= 1e3 ? Math.round(v / 1e3) + 'K' : fmt(v);
+function fail(el, d) { el.replaceChildren(); if (d.status === 'error') el.textContent = 'This chart could not load its data.'; }
+
+dash.draw('months', (el) => {
+  const d = dash.data('months'); if (d.status !== 'ok') return fail(el, d);
+  el.replaceChildren();
+  const first = d.data[0].month, all = d3.utcMonths(new Date(first + '-01'), d3.utcMonth.offset(new Date(first + '-01'), 24)).map((x) => d3.utcFormat('%Y-%m')(x));
+  const get = new Map(d.data.map((m) => [m.month, m])), W = el.clientWidth, L = 4, R = 4, ph = 130, H = ph * 2 + 40;
+  const x = d3.scaleBand(all, [L, W - R]).paddingInner(0.18), max = d3.max(d.data.filter((m) => all.includes(m.month)), (m) => Math.max(m.rex, m.ngpl));
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Firm transport ending each month on REX and NGPL over two years');
+  const t = tip(el), y = d3.scaleLinear([0, max], [0, ph - 42]), sel = month();
+  ['REX', 'NGPL'].forEach((p, i) => {
+    const k = p.toLowerCase(), base = ph * (i + 1) + i * 6, g = svg.append('g');
+    g.append('text').attr('class', 'val').attr('x', L).attr('y', base - ph + 13).style('font-weight', 600).text(p);
+    g.append('line').attr('x1', L).attr('x2', W - R).attr('y1', base + .5).attr('y2', base + .5).style('stroke', 'var(--cds-chart-axis)');
+    all.forEach((m) => {
+      const o = get.get(m), v = o ? o[k] : 0; if (!v) return;
+      const h = Math.max(2, y(v));
+      g.append('rect').attr('x', x(m)).attr('width', x.bandwidth()).attr('y', base - h).attr('height', h).attr('rx', Math.min(3, h / 2)).style('fill', C[p]).style('opacity', o.passed ? .35 : 1)
+        .style('stroke', sel === m ? 'var(--color-fg)' : 'none').style('stroke-width', 1.5);
+      if (v >= max * (W < 620 ? .22 : .1)) g.append('text').attr('class', 'val').attr('x', Math.min(W - R - 16, Math.max(L + 16, x(m) + x.bandwidth() / 2))).attr('y', base - h - 5).attr('text-anchor', 'middle').text(short(v));
+    });
+  });
+  const every = Math.ceil(44 / x.step());
+  all.forEach((m, i) => { if (i % every === 0) { const dt = new Date(m + '-01'); svg.append('text').attr('x', x(m) + x.bandwidth() / 2).attr('y', H - 16).attr('text-anchor', i === 0 && x.bandwidth() < 30 ? 'start' : 'middle').attr('dx', i === 0 && x.bandwidth() < 30 ? -x.bandwidth() / 2 : 0).text(d3.utcFormat("%b '%y")(dt)); } });
+  all.forEach((m) => { const o = get.get(m); svg.append('rect').attr('x', x(m) - 1).attr('width', x.step()).attr('y', 0).attr('height', H - 30).style('fill', 'transparent').style('cursor', o ? 'pointer' : 'default')
+    .on('pointermove', (ev) => t.show(ev, [mon(m), `REX ${fmt(o ? o.rex : 0)} Dth/d, ${o ? o.rex_n : 0} contracts`, `NGPL ${fmt(o ? o.ngpl : 0)} Dth/d, ${o ? o.ngpl_n : 0} contracts`]))
+    .on('pointerleave', t.hide).on('click', () => { if (o) { S.month = m; S.ship = S.path = ''; if (S.type !== 't') { S.type = 't'; typeSel.forEach((s) => s.value = 't'); } again(); } }); });
+});
+
+dash.draw('ships', (el) => {
+  const rows = picked(); if (!rows) return fail(el, dash.data('dropoffs'));
+  el.replaceChildren();
+  const g = d3.rollups(rows, (v) => ({REX: d3.sum(v.filter((r) => r.pipe === 'REX'), (r) => +r.qty), NGPL: d3.sum(v.filter((r) => r.pipe === 'NGPL'), (r) => +r.qty), n: v.length}), (r) => r.company)
+    .map(([k, v]) => ({k, ...v, t: v.REX + v.NGPL})).sort((a, b) => b.t - a.t).slice(0, 12);
+  if (!g.length) { el.textContent = 'No contracts match these filters.'; return; }
+  const W = el.clientWidth, rh = 24, H = g.length * rh, LW = Math.min(210, W * .42), x = d3.scaleLinear([0, g[0].t], [0, W - LW - 70]), t = tip(el);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Largest shippers in the selection by quantity');
+  g.forEach((o, i) => {
+    const y = i * rh, full = o.k, tx = svg.append('text').attr('class', 'val').attr('x', LW - 8).attr('y', y + 16).attr('text-anchor', 'end').text(full);
+    let s = full; while (tx.node().getComputedTextLength() > LW - 10 && s.length > 4) { s = s.slice(0, -1); tx.text(s.trim() + '…'); }
+    let x0 = LW; ['REX', 'NGPL'].forEach((p) => { if (!o[p]) return; const w = Math.max(1.5, x(o[p])); svg.append('rect').attr('x', x0).attr('y', y + 4).attr('width', Math.max(1, w - 1)).attr('height', rh - 9).attr('rx', 2).style('fill', C[p]); x0 += w; });
+    svg.append('text').attr('class', 'val').attr('x', x0 + 6).attr('y', y + 16).text(fmt(o.t));
+    svg.append('rect').attr('x', 0).attr('y', y).attr('width', W).attr('height', rh).style('fill', 'transparent').style('cursor', 'pointer')
+      .on('pointermove', (ev) => t.show(ev, [full, `REX ${fmt(o.REX)}, NGPL ${fmt(o.NGPL)}`, `${o.n} contract${o.n > 1 ? 's' : ''}. Click to filter.`])).on('pointerleave', t.hide)
+      .on('click', () => { S.ship = S.ship === full ? '' : full; again(); });
+  });
+});
+
+function td(v, cls, sub) { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = v ?? ''; if (sub) { const e = document.createElement('div'); e.className = 'mut'; e.textContent = sub; c.append(e); } return c; }
+function few(s, pipe) { const a = (s || '').split(' + '); return a.length > 3 ? a.slice(0, 2).join(' + ') + ` + ${a.length - 2} more` : a.join(' + '); }
+function body(el, rows, n, cells, key) {
+  if (!rows) { el.replaceChildren(); return; }
+  if (!rows.length) { const tr = document.createElement('tr'), c = td('No contracts match these filters.'); c.colSpan = n; tr.append(c); el.replaceChildren(tr); return; }
+  el.replaceChildren(...rows.map((r) => { const tr = document.createElement('tr'); if (key) tr.dataset.key = key(r); tr.append(...cells(r)); return tr; }));
+}
+const ck = (r) => encodeURIComponent(r.contract) + ',' + encodeURIComponent(r.drop_date);
+dash.draw('rows', (el) => {
+  const r = picked();
+  body(el, r && r.slice().sort((a, b) => d3.ascending(a.drop_date, b.drop_date) || b.qty - a.qty), 9, (x) => [td(day(x.drop_date), 'd'), td(x.pipe), td(x.company, 'w'),
+    td(fmt(+x.qty), 'n'), td(few(x.receipts), 'pt'), td(few(x.deliveries), 'pt'), td(LABEL[x.status] || x.status, 'w', [x.replacement, x.schedule && 'Steps: ' + x.schedule, x.note].filter(Boolean).join('. ')),
+    td(x.rex_rate_usd_dth_month ? (+x.rex_rate_usd_dth_month).toFixed(2) : '', 'n'), td(x.contract, 'd')], ck);
+});
+dash.draw('moved', (el) => {
+  const d = dash.data('dropoffs');
+  body(el, d.status === 'ok' ? d.data.filter((x) => +x.to_other_shippers > 0).sort((a, b) => b.to_other_shippers - a.to_other_shippers) : null, 9,
+    (x) => [td(day(x.drop_date), 'd'), td(x.pipe), td(x.company, 'w'), td(fmt(+x.qty), 'n'), td(fmt(+x.to_other_shippers), 'n'), td(x.replacement, 'pt'), td(few(x.receipts), 'pt'), td(few(x.deliveries), 'pt'), td(x.contract, 'd')], ck);
+});
+
+dash.draw('outcome', (el) => {
+  const d = dash.data('outcome'); if (d.status !== 'ok') return fail(el, d);
+  el.replaceChildren();
+  const ks = [['kept', 'Kept by the same shipper', C.keep], ['other', 'Same path signed by another shipper', C.other], ['none', 'No replacement posted', C.none], ['unclear', 'Unclear', C.unclear]];
+  const W = el.clientWidth, t = tip(el), tot = (o) => d3.sum(ks, (k) => o[k[0]]), x = d3.scaleLinear([0, d3.max(d.data, tot)], [0, W - 4]), rh = 64, H = rh * d.data.length;
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Expired capacity by outcome for REX and NGPL');
+  d.data.forEach((o, i) => {
+    const y = i * rh; svg.append('text').attr('class', 'val').attr('x', 0).attr('y', y + 13).style('font-weight', 600).text(`${o.pipe}: ${fmt(tot(o))} Dth/d expired`);
+    let x0 = 0;
+    ks.forEach(([k, lab, c]) => { const w = x(o[k]); if (!w) return;
+      svg.append('rect').attr('x', x0).attr('y', y + 20).attr('width', Math.max(1, w - 2)).attr('height', 18).attr('rx', 2).style('fill', c)
+        .on('pointermove', (ev) => t.show(ev, [o.pipe + ': ' + lab, `${fmt(o[k])} Dth/d, ${d3.format('.0%')(o[k] / tot(o))}`])).on('pointerleave', t.hide);
+      const tx = svg.append('text').attr('x', x0).attr('y', y + 52).text(short(o[k])); if (tx.node().getComputedTextLength() > w) tx.remove();
+      x0 += w; });
+  });
+});
+
+// ---- Picked up ----
+const G = window.cdG = {when: '', pipe: '', len: '', type: '', ship: '', path: ''};
+const main = (r) => r.type === 'Firm' || r.type === 'Release';
+const near = (s, n) => d3.utcFormat('%Y-%m-%d')(d3.utcDay.offset(new Date(s), -n)), md = (s) => d3.utcFormat('%b %-d')(new Date(s)), price = (v) => (+v).toFixed(3).replace(/0$/, '');
+const tidy = (s) => (s || '').split(' + ').map((x) => x.replace(/ \((DEL|OT #\d+)\)/, '').replace(/^(.*)\/(REX|NGPL) /, '$1 ')).join(' + ');
+dash.calc('newest', {inputs: ['deals', 'checks'], title: 'Newest deals', description: 'Latest posting day, latest Clarington daily deal and the past week, without retail-choice and asset-manager releases',
+  fn: (deals, checks) => {
+    const D = deals.filter((r) => (r.type === 'Firm' || r.type === 'Release') && r.qty), last = D.reduce((a, r) => r.posted > a ? r.posted : a, ''), on = D.filter((r) => r.posted === last);
+    if (!on.length) return [];
+    const asof = checks.reduce((a, c) => c.date > a ? c.date : a, ''), from = new Date(new Date(asof).getTime() - 6 * 864e5).toISOString().slice(0, 10), wk = D.filter((r) => r.posted >= from);
+    const big = on.reduce((a, r) => +r.qty > +a.qty ? r : a), c = D.filter((r) => r.pipe === 'REX' && r.length === 'Daily' && /CLARINGTON/.test(r.receipts)).sort((a, b) => a.posted < b.posted ? 1 : a.posted > b.posted ? -1 : b.qty - a.qty)[0] || {};
+    return [{checked: asof, day: last, n: on.length, qty: on.reduce((t, r) => t + +r.qty, 0), big_qty: +big.qty, big_who: big.company, big_from: big.receipts, big_to: big.deliveries, big_pipe: big.pipe,
+      clar_rate: c.rate_day, clar_who: c.company, clar_to: c.deliveries, clar_qty: c.qty, clar_posted: c.posted, week_n: wk.length, week_daily: wk.filter((r) => r.length === 'Daily').length, week_month: wk.filter((r) => r.length === 'Month').length, week_term: wk.filter((r) => r.length === 'Term').length}];
+  }});
+const city = (s) => tidy(s).toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase());
+const NK = {check: (c) => day(c.checked), day: (c) => md(c.day), n: (c) => c.n + (c.n === 1 ? ' deal' : ' deals'), q: (c) => fmt(c.qty), cto: (c) => city(c.clar_to), crate: (c) => price(c.clar_rate), cwho: (c) => `${c.clar_who}, ${fmt(+c.clar_qty)} Dth/d, posted ${md(c.clar_posted)}`,
+  bq: (c) => fmt(c.big_qty), bwho: (c) => `${c.big_who} on ${c.big_pipe}`, wk: (c) => c.week_n, wkd: (c) => c.week_daily, wkm: (c) => c.week_month, wkt: (c) => c.week_term};
+for (const [k, f] of Object.entries(NK)) dash.draw('n-' + k, (el) => { const d = dash.data('newest'); el.textContent = d.status === 'ok' && d.data[0] ? f(d.data[0]) : '—'; });
+function dealsPicked(skip) {
+  const d = dash.data('deals'), n = dash.data('newest'); if (d.status !== 'ok') return null;
+  const from = G.when && n.status === 'ok' && n.data[0] ? near(n.data[0].checked, +G.when - 1) : '';
+  return d.data.filter((r) => (G.type === 'all' || (G.type ? r.type === G.type : main(r))) && r.posted >= from && (!G.pipe || r.pipe === G.pipe) && (!G.len || r.length === G.len)
+    && (skip === 'ship' || !G.ship || r.company === G.ship) && (skip === 'path' || !G.path || pathOf(r) === G.path));
+}
+function dealsAgain() { ['g-ship', 'g-path', 'g-n', 'g-q', 'prices', 'deals'].forEach((n) => dash.draw(n)); }
+const gs = ['when', 'pipe', 'len', 'type'];
+gs.forEach((k) => document.querySelectorAll('#g-' + k).forEach((s) => s.addEventListener('change', () => { G[k] = s.value; if (k === 'pipe') G.path = ''; dealsAgain(); })));
+document.querySelectorAll('#g-reset').forEach((b) => b.addEventListener('click', () => { Object.keys(G).forEach((k) => G[k] = ''); gs.forEach((k) => document.querySelectorAll('#g-' + k).forEach((s) => s.value = '')); dealsAgain(); }));
+[['g-ship', 'ship', 'All shippers', (r) => r.company], ['g-path', 'path', 'All paths', (r) => pathOf(r)]].forEach(([name, prop, all, get]) => dash.draw(name, (el) => {
+  const v = [...new Set((dealsPicked(prop) || []).map(get))].filter(Boolean).sort(d3.ascending);
+  if (G[prop] && !v.includes(G[prop])) v.unshift(G[prop]);
+  el.replaceChildren(new Option(all, ''), ...v.map((x) => new Option(x, x))); el.value = G[prop]; el.onchange = () => { G[prop] = el.value; dealsAgain(); };
+}));
+dash.draw('g-n', (el) => { const r = dealsPicked(); el.textContent = r ? fmt(r.length) : '—'; });
+dash.draw('g-q', (el) => { const r = dealsPicked(); el.textContent = r ? fmt(d3.sum(r, (x) => +x.qty)) : '—'; });
+dash.draw('deals', (el) => {
+  const r = dealsPicked(), ck = dash.data('checks'), last = ck.status === 'ok' && ck.data.length > 1 ? d3.max(ck.data, (c) => c.date) : null, sd = d3.utcFormat('%-m/%-d/%y'), dt = (s) => s ? sd(new Date(s)) : '';
+  body(el, r, 12, (x) => {
+    const who = td(x.company, 'w', [x.released_by && 'Released by ' + x.released_by, x.status !== 'New' && x.status, x.note].filter(Boolean).join('. '));
+    if (x.first_seen === last) { const b = document.createElement('span'); b.className = 'new'; b.textContent = 'New'; who.insertBefore(b, who.childNodes[1] || null); }
+    const has = x.rate_day !== null && x.rate_day !== '';
+    return [td(dt(x.posted), 'd'), td(x.pipe), who, td(few(tidy(x.receipts)), 'pt'), td(few(tidy(x.deliveries)), 'pt'), td(x.qty ? fmt(+x.qty) : '', 'n'), td(dt(x.start), 'd'), td(dt(x.end), 'd', x.days ? fmt(+x.days) + (+x.days === 1 ? ' day' : ' days') : ''),
+      td(has ? (+x.rate_day).toFixed(3) : '', 'n', x.rate_month !== null && x.rate_month !== '' ? price(x.rate_month) + '/month' : ''), td(x.basis, 'w', x.max_month && !/^Max|No charge/.test(x.basis) ? 'Max ' + price(x.max_month) + '/month' : ''),
+      td(x.total_usd ? '$' + fmt(+x.total_usd) : '', 'n'), td(x.contract, 'd')];
+  }, (x) => encodeURIComponent(x.id));
+});
+dash.draw('prices', (el) => {
+  const all = dealsPicked(); if (!all) return fail(el, dash.data('deals'));
+  el.replaceChildren(); const r = all.filter((x) => +x.rate_day > 0 && x.status !== 'Amended').sort((a, b) => b.qty - a.qty);
+  if (!r.length) { el.textContent = 'No priced deals match these filters.'; return; }
+  const W = el.clientWidth, H = 260, x = d3.scaleUtc(d3.extent(r, (d) => new Date(d.posted)).map((d, i) => d3.utcDay.offset(d, i ? 1 : -1)), [40, W - 12]), y = d3.scaleLinear([0, d3.max(r, (d) => +d.rate_day) * 1.06], [H - 26, 12]).nice(5), z = d3.scaleSqrt([0, d3.max(r, (d) => +d.qty)], [0, 13]), t = tip(el);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Price per Dth-day of each selected deal by the day it was posted');
+  y.ticks(5).forEach((v) => { svg.append('line').attr('x1', 40).attr('x2', W - 12).attr('y1', y(v)).attr('y2', y(v)).style('stroke', v ? 'var(--color-border-line)' : 'var(--cds-chart-axis)'); svg.append('text').attr('x', 34).attr('y', y(v) + 4).attr('text-anchor', 'end').text('$' + v.toFixed(2)); });
+  x.ticks(Math.min(8, Math.floor(W / 90))).filter((d) => !d.getUTCHours() && x(d) < W - 26).forEach((d) => svg.append('text').attr('x', x(d)).attr('y', H - 8).attr('text-anchor', 'middle').text(d3.utcFormat('%b %-d')(d)));
+  r.forEach((d) => svg.append('circle').attr('cx', x(new Date(d.posted))).attr('cy', y(+d.rate_day)).attr('r', Math.max(4, z(+d.qty))).style('fill', C[d.pipe]).style('fill-opacity', .6).style('stroke', 'var(--color-panel)').style('stroke-width', 1)
+    .on('pointermove', (ev) => t.show(ev, [`${d.company}, $${(+d.rate_day).toFixed(3)}/Dth-day`, `${fmt(+d.qty)} Dth/d, ${md(d.start)} to ${day(d.end)}`, `${few(tidy(d.receipts))} to ${few(tidy(d.deliveries))}`, `Posted ${md(d.posted)}, contract ${d.contract}`])).on('pointerleave', t.hide));
+});
+const tabs = ['new', 'off'];
+document.querySelectorAll('.cd-tabs button').forEach((b) => b.addEventListener('click', () => {
+  tabs.forEach((n) => { const on = b.id === 't-' + n; document.querySelectorAll('#t-' + n).forEach((e) => e.setAttribute('aria-selected', on)); document.querySelectorAll('#tab-' + n).forEach((e) => e.hidden = !on); });
+  if (b.id === 't-off') { again(); dash.draw('outcome'); } else dealsAgain();
+}));
+</script>
