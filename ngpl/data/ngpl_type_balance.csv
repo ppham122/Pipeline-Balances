@@ -1955,3 +1955,27 @@ gas_day,cycle,point_type,receipts_dth,deliveries_dth,net_dth
 2027-01-01,ID1,Renewable gas,3595,0,3595
 2027-01-01,ID1,Storage field,0,153298,-153298
 2027-01-01,ID1,Wellhead,361268,0,361268
+2027-01-01,ID2,Citygate / virtual (CDP),23026,2646775,-2623749
+2027-01-01,ID2,End user,0,96,-96
+2027-01-01,ID2,Gathering,118751,4257,114494
+2027-01-01,ID2,LDC (utility),0,66877,-66877
+2027-01-01,ID2,LNG export,0,885323,-885323
+2027-01-01,ID2,Other,0,3500,-3500
+2027-01-01,ID2,Pipeline interconnect,4998389,1764861,3233528
+2027-01-01,ID2,Power plant,0,496139,-496139
+2027-01-01,ID2,Processing plant,144204,0,144204
+2027-01-01,ID2,Renewable gas,3595,0,3595
+2027-01-01,ID2,Storage field,0,193277,-193277
+2027-01-01,ID2,Wellhead,361995,0,361995
+2027-01-02,Timely,Citygate / virtual (CDP),48259,2638780,-2590521
+2027-01-02,Timely,End user,0,96,-96
+2027-01-02,Timely,Gathering,118755,4257,114498
+2027-01-02,Timely,LDC (utility),0,66912,-66912
+2027-01-02,Timely,LNG export,0,882882,-882882
+2027-01-02,Timely,Other,0,3500,-3500
+2027-01-02,Timely,Pipeline interconnect,4929689,1675156,3254533
+2027-01-02,Timely,Power plant,0,440587,-440587
+2027-01-02,Timely,Processing plant,144204,0,144204
+2027-01-02,Timely,Renewable gas,3595,0,3595
+2027-01-02,Timely,Storage field,0,170231,-170231
+2027-01-02,Timely,Wellhead,362086,0,362086
